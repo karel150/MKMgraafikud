@@ -42,7 +42,7 @@ const API = process.env.AI_URL || 'https://api.anthropic.com/v1/messages';
 const VOTI = process.env.ANTHROPIC_API_KEY || '';
 // Tõsta seda, kui juhiseid või kontrolle muudetakse: siis kirjutatakse kõik tekstid uuesti,
 // ka siis, kui andmed ise pole muutunud.
-const VERSIOON = 3;
+const VERSIOON = 4;
 
 const logi = (...a) => console.log('[ai]', ...a);
 const hoiata = (m) => { console.log('[ai] HOIATUS:', m); hoiatused.push(m); };
@@ -192,7 +192,8 @@ async function loeLeht() {
       const aastaga = (k, lag) => { const s = S(k); return { periods: s.periods.slice(lag), values: s.values.slice(lag).map((v, i) => (v == null || !s.values[i] ? null : (v / s.values[i] - 1) * 100)) }; };
       const skp = { periods: ULV.skpX, values: ULV.skpY };
       const lisaandmed = [
-        ['SKP reaalkasv aastaga, %' + (ULV.kiirN ? ' (viimane kiirhinnang)' : ''), saba(skp)],
+        ['SKP reaalkasv aastaga, korrigeerimata (nagu Statistikaameti uudises), %' + (ULV.kiirN ? ' (viimane kiirhinnang, sesoonselt korrigeeritud)' : ''), saba(skp)],
+        ['SKP reaalkasv aastaga, sesoonselt ja tööpäevade arvuga korrigeeritud, %', saba(S('skp_q_sa'))],
         ['Töötleva tööstuse toodang, muutus aastaga, %', saba(S('tootlev_m_yoy'))],
         ['Kaupade eksport, muutus aastaga, %', saba(aastaga('kaup_m', 12))],
         ['Jaemüügi maht, muutus aastaga, %', saba(aastaga('jaem_m_idx', 12))],
