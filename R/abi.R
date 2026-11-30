@@ -124,11 +124,11 @@ WGI_MOOTMED <- c(VA = "Kodanike hääl ja avalik vastutus", PV = "Poliitiline st
 BREADY_SAMBAD <- c(WB_WDI_IC_BRE_P1_RF = "Õigusraamistik", WB_WDI_IC_BRE_P2_PS = "Avalikud teenused",
                    WB_WDI_IC_BRE_P3_OE = "Tegevuse tõhusus")
 
-http_json <- function(url, query = list(), katseid = 3) {
+http_json <- function(url, query = list(), katseid = 3, ooteaeg = 60) {
   aja_kontroll(sub("\\?.*$", "", url))
   vastus <- NULL
   for (k in seq_len(katseid)) {
-    vastus <- tryCatch(GET(url, query = query, timeout(60)), error = function(e) e)
+    vastus <- tryCatch(GET(url, query = query, timeout(ooteaeg)), error = function(e) e)
     if (!inherits(vastus, "error") && status_code(vastus) == 200) break
     if (k < katseid) Sys.sleep(5 * k)
   }
@@ -965,8 +965,26 @@ tootlikkus_el_suhtes <- local({
 # ---- AMECO (Euroopa Komisjon) DBnomicsi kaudu ---------------------------------
 # AMECO riigikoodid. Komisjoni prognoosiaastaid ei võeta: ainult aastad enne jooksvat.
 AMECO_RIIGID <- c(EE = "EST", LV = "LVA", LT = "LTU", FI = "FIN", SE = "SWE", EU27_2020 = "EU27")
+# AMECO uueneb kaks korda aastas (komisjoni kevad- ja sügisprognoosiga) ning DBnomics on vahel
+# väga aeglane, seega päritakse seda kord nädalas: kolmapäeviti või siis, kui viimasest katsest
+# (naitajad.json väli tfp_uuendatud, kirjutatakse ka ebaõnnestumise korral) on möödas vähemalt 7 päeva. Muul ajal jääb alles
+# eelmine versioon. Keskkonnamuutuja AMECO_ALATI=1 sunnib uuendama.
+.ameco_malu <- new.env(parent = emptyenv())
+AMECO_UUENDUSPAEV <- 3L   # ISO nädalapäev: 3 = kolmapäev
+ameco_uuenda <- function() {
+  if (!is.null(.ameco_malu$uuenda)) return(.ameco_malu$uuenda)
+  eelmine <- tryCatch(as.Date(loe_json("naitajad.json")$tfp_uuendatud), error = function(e) NA)
+  tana <- Sys.Date()
+  otsus <- identical(Sys.getenv("AMECO_ALATI"), "1") || length(eelmine) != 1 || is.na(eelmine) ||
+    as.integer(format(tana, "%u")) == AMECO_UUENDUSPAEV || as.numeric(tana - eelmine) >= 7
+  message("AMECO: ", if (otsus) "uuendatakse" else paste0("jäetakse vahele (viimati uuendatud ", eelmine, ")"))
+  .ameco_malu$uuenda <- otsus
+  otsus
+}
+# Kas tänane päring õnnestus
+ameco_onnestus <- function(muutuja = "ZVGDF") !is.null(.ameco_malu[[muutuja]]) && !inherits(.ameco_malu[[muutuja]], "error")
 ameco_seeriad <- local({
-  vahemalu <- list()
+  vahemalu <- .ameco_malu
   function(muutuja) {
     if (!is.null(vahemalu[[muutuja]])) {
       if (inherits(vahemalu[[muutuja]], "error")) stop(vahemalu[[muutuja]])
@@ -974,7 +992,7 @@ ameco_seeriad <- local({
     }
     tulemus <- tryCatch({
       v <- http_json(paste0("https://api.db.nomics.world/v22/series/AMECO/", muutuja),
-                     list(observations = 1, limit = 100))
+                     list(observations = 1, limit = 100), katseid = 2, ooteaeg = 120)
       d <- v$series$docs
       if (!is.data.frame(d) || !nrow(d)) stop("AMECO ", muutuja, ": DBnomics ei tagastanud seeriaid.")
       kood <- toupper(sub("\\..*$", "", d$series_code))
@@ -991,7 +1009,7 @@ ameco_seeriad <- local({
       if (is.null(out$EE)) stop("AMECO ", muutuja, ": Eesti seeriat ei leitud (koodid: ", paste(head(kood, 10), collapse = ", "), ").")
       out
     }, error = function(e) e)
-    vahemalu[[muutuja]] <<- tulemus
+    assign(muutuja, tulemus, envir = vahemalu)
     if (inherits(tulemus, "error")) stop(tulemus)
     tulemus
   }

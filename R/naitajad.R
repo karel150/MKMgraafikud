@@ -364,11 +364,15 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
   # Kogutootlikkus (TFP), indeks 2020 = 100: Euroopa Komisjoni AMECO (ZVGDF)
   for (k in list(c("EE", "ee"), c("EU27_2020", "eu"))) local({
     geo <- k[1]; nimi <- k[2]
-    lisa(paste0("tfp_a_", nimi), function() {
+    nimi_k <- paste0("tfp_a_", nimi)
+    f <- function() {
       s <- ameco_seeriad("ZVGDF")[[geo]]
       if (is.null(s)) stop("AMECO-s pole ", geo, " andmeid.")
       s
-    }, c(30, 200))
+    }
+    # Päevadel, mil AMECO-t ei pärita (vt ameco_uuenda), jääb eelmine seeria ilma hoiatuseta
+    if (!ameco_uuenda() && !is.null(vana[[nimi_k]])) f <- function() vana[[nimi_k]]
+    lisa(nimi_k, f, c(30, 200))
   })
   # Kodumajapidamiste säästumäär (brutosäästu määr, %): ainult aasta, Eurostat ei avalda Eesti kohta kvartalirida
   lisa("saast_a", function() eurostat_seeria("nasa_10_ki", list(geo = "EE", na_item = "SRG_S14_S15", unit = "PC", freq = "A")), c(-50, 60))
@@ -469,12 +473,15 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
       vana_pw$sadamad_kiire
     })
   sadamad_uuendatud <- if (pw_uuenda() && pw_onnestus()) format(Sys.Date()) else vana_pw$sadamad_uuendatud
+  # Viimase katse kuupäev (ka ebaõnnestunud): aeglase DBnomicsi tõttu proovitakse kõige rohkem kord nädalas
+  tfp_uuendatud <- if (ameco_uuenda()) format(Sys.Date()) else vana_pw$tfp_uuendatud
 
   list(
     uuendatud = aeg_utc(),
     elekter_paev = elekter_paev,
     sadamad_kiire = sadamad_kiire,
     sadamad_uuendatud = sadamad_uuendatud,
+    tfp_uuendatud = tfp_uuendatud,
     seeriad   = lapply(tul, function(r) seeria_json(r$seeria)),
     staatus   = lapply(tul, function(r) list(
       staatus = r$staatus,

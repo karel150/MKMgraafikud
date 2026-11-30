@@ -123,7 +123,8 @@ koosta_vordlus <- function(icu = NULL) {
         if (!olemas) { message(k, ": Eurostatis andmeid pole, jäetakse välja."); return(invisible()) }
       }
       # PortWatchi päevadel, mil seda ei uuendata, jääb eelmine seeria (vt pw_uuenda)
-      if (identical(id, "portwatch") && !pw_uuenda() && !is.null(vana[[k]])) {
+      # Sama AMECO kohta (vt ameco_uuenda)
+      if (((identical(id, "portwatch") && !pw_uuenda()) || (identical(id, "ameco") && !ameco_uuenda())) && !is.null(vana[[k]])) {
         tul[[k]] <<- turvaliselt(k, function() vana[[k]], vana[[k]], vahemik)
         return(invisible())
       }
