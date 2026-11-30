@@ -554,6 +554,16 @@ const telgKoma = (v) => { const k = (String(+(+v).toFixed(4)).split('.')[1] || '
 const xy = (s, extra = {}) => ({ x: s.periods.map(silt), y: s.values, ...extra });
 const viimane = (s) => ({ p: s.periods.at(-1), v: s.values.at(-1) });
 const pais = (big, unit, per, d) => ({ big, bigUnit: unit, per, deltaTxt: d });
+// SKP aastakasv nagu Statistikaameti uudises: korrigeerimata lõplik rida (RAA0012), mille järele
+// lisatakse uuemad kiirhinnangud (RAA0015, avaldatakse ainult sesoonselt korrigeeritult).
+// korr(p) annab sama kvartali sesoonselt ja tööpäevade arvuga korrigeeritud kasvu.
+function skpRida(S) {
+  const f = S('skp_q').periods.length ? S('skp_q') : S('skp_q_sa'), k = S('skp_q_kiir'), sa = S('skp_q_sa');
+  const lastF = f.periods.at(-1) || '';
+  const lisa = k.periods.map((p, i) => [p, k.values[i]]).filter(([p, v]) => p > lastF && v != null);
+  return { periods: f.periods.concat(lisa.map((x) => x[0])), values: f.values.concat(lisa.map((x) => x[1])), n: lisa.length, lastF,
+    korr: (p) => { const i = sa.periods.indexOf(p); return i < 0 || p > lastF ? null : sa.values[i]; } };
+}
 const SA = (t) => `https://andmed.stat.ee/et/stat/${t}`;
 const ALGUS = 2019; // kuu- ja kvartalivaadete algusaasta
 
@@ -562,12 +572,8 @@ function koostaGrupid(D, META) {
   const Q = (k) => alates(S(k), ALGUS);
   // SKP kvartalikasv: lõplik (korrigeeritud) hinnang, millele lisatakse kiirhinnang kvartalite kohta,
   // mille lõplikku hinnangut veel pole. n = kiirhinnanguga kvartalite arv rea lõpus.
-  const skpK = (() => {
-    const f = S('skp_q_sa').periods.length ? S('skp_q_sa') : S('skp_q'), k = S('skp_q_kiir');
-    const lastF = f.periods.at(-1) || '';
-    const lisa = k.periods.map((p, i) => [p, k.values[i]]).filter(([p, v]) => p > lastF && v != null);
-    return { s: alates({ periods: f.periods.concat(lisa.map((x) => x[0])), values: f.values.concat(lisa.map((x) => x[1])) }, ALGUS), n: lisa.length };
-  })();
+  const skpK = (() => { const r = skpRida(S); return { s: alates(r, ALGUS), n: r.n, korr: r.korr }; })();
+  const skpKp = viimane(skpK.s).p || '', skpKorr = skpK.n ? null : skpK.korr(skpKp);
   const sumS = (a, b) => ({ periods: a.periods.filter((p) => b.periods.includes(p)), values: a.periods.filter((p) => b.periods.includes(p)).map((p) => { const x = a.values[a.periods.indexOf(p)], y = b.values[b.periods.indexOf(p)]; return x == null || y == null ? null : x + y; }) });
   // joondab mitu seeriat sama perioodide loendi peale
   const joonda = (per, s) => per.map((p) => { const i = s.periods.indexOf(p); return i < 0 ? null : s.values[i]; });
@@ -754,8 +760,8 @@ function koostaGrupid(D, META) {
 
   const items = [
     { nr: '1', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'custom',
-      F: { Q: xy(skpK.s, { estN: skpK.n, ...pais(sgn(viimane(skpK.s).v), '%', `${silt(viimane(skpK.s).p || '')} kv${skpK.n ? ' · kiirhinnang' : ''}`, ''),
-             note: skpK.n ? 'Sesoonselt ja tööpäevade arvuga korrigeeritud. Oranž tulp: kiirhinnang (RAA0015), mis asendub lõpliku hinnanguga, kui see avaldatakse.' : 'Sesoonselt ja tööpäevade arvuga korrigeeritud.' }),
+      F: { Q: xy(skpK.s, { estN: skpK.n, ...pais(sgn(viimane(skpK.s).v), '%', `${silt(skpKp)} kv${skpK.n ? ' · kiirhinnang' : ''}`, skpKorr == null ? '' : `sesoonselt korrigeeritult ${sgn(skpKorr)} %`),
+             note: skpK.n ? 'Korrigeerimata aastakasv, nagu Statistikaameti uudises. Oranž tulp: kiirhinnang (RAA0015, sesoonselt ja tööpäevade arvuga korrigeeritud), mis asendub lõpliku hinnanguga, kui see avaldatakse.' : 'Korrigeerimata aastakasv, nagu Statistikaameti uudises. Pealkirja kõrval sama kvartali sesoonselt ja tööpäevade arvuga korrigeeritud kasv.' }),
            A: xy(S('skp_a'), { note: 'Aastakasv, korrigeerimata.' }) },
       src: 'Statistikaamet RAA0012, RAA0015', url: SA('RAA0012') },
     { nr: '24', unitChip: 'panus, protsendipunkti', kind: 'stack', unit: '%', head: 'yoy',
@@ -1993,9 +1999,10 @@ function koostaKokkuvote(D, kasitsi) {
 
   // SKP ja hinnang
   // SKP: korrigeeritud lõplik rida + kiirhinnang, kui see on uuem
-  const skpF = S('skp_q_sa').periods.length ? S('skp_q_sa') : S('skp_q'), skpKh = last(S('skp_q_kiir'));
-  const kiir = skpKh && skpKh.v != null && skpKh.p > (skpF.periods.at(-1) || '');
-  const skp = kiir ? skpKh : last(skpF), skp0 = kiir ? last(skpF) : last(skpF, 2);
+  const skpR = skpRida(S), skpN = skpR.periods.length;
+  const onKiirhinnang = skpR.n > 0;
+  const skp = skpN ? { p: skpR.periods[skpN - 1], v: skpR.values[skpN - 1] } : null, skp0 = skpN > 1 ? { p: skpR.periods[skpN - 2], v: skpR.values[skpN - 2] } : null;
+  const skpKorr = skp && !onKiirhinnang ? skpR.korr(skp.p) : null;
   if (skp) {
     const g = skp.v;
     const hinnang = g < 0 ? 'Eesti majandus on languses' : g < 1.5 ? 'Eesti majandus kasvab aeglaselt' : g < 3 ? 'Eesti majandus kasvab mõõdukalt' : 'Eesti majandus kasvab kiiresti';
@@ -2003,7 +2010,8 @@ function koostaKokkuvote(D, kasitsi) {
     const trend = g < 0 ? (kiir ? ', kuid langus on aeglustunud' : aegl ? ' ja langus on süvenenud' : '')
                         : (kiir ? (g < 1.5 ? ', kuigi kasv on kiirenenud' : ' ja kasv on kiirenenud') : aegl ? ' ja kasv on aeglustunud' : '');
     rohk = hinnang;
-    laused.push(`${hinnang}${trend}: sisemajanduse koguprodukt oli ${kiir ? 'kiirhinnangu järgi ' : ''}${skp.p.slice(0, 4)}. aasta ${kv(skp.p)} ${pr(Math.abs(g))} % ${g >= 0 ? 'suurem' : 'väiksem'} kui aasta varem${skp0 ? ` (eelmises kvartalis ${pr(skp0.v)} %)` : ''}.`);
+    const lisa = [skpKorr != null ? `sesoonselt korrigeeritult ${pr(skpKorr)} %` : '', skp0 ? `eelmises kvartalis ${pr(skp0.v)} %` : ''].filter(Boolean).join('; ');
+    laused.push(`${hinnang}${trend}: sisemajanduse koguprodukt oli ${onKiirhinnang ? 'kiirhinnangu järgi ' : ''}${skp.p.slice(0, 4)}. aasta ${kv(skp.p)} ${pr(Math.abs(g))} % ${g >= 0 ? 'suurem' : 'väiksem'} kui aasta varem${lisa ? ` (${lisa})` : ''}.`);
     skoor += g < 0 ? -1 : g >= 1.5 ? 1 : 0; n++;
   }
   // Kuunäitajad: tööstus, eksport, jaemüük
@@ -2070,10 +2078,8 @@ function koostaUlevaade(D) {
   // Väärtus täpselt aasta varem samas perioodis (nii 2026Q3 kui 2026M09 puhul)
   const aastaTagasi = (s, p) => { if (!p) return null; const i = s.periods.indexOf((+p.slice(0, 4) - 1) + p.slice(4)); return i >= 0 && s.values[i] != null ? s.values[i] : null; };
   // SKP: lõplik (korrigeeritud) rida ja selle järel kiirhinnang, kui see on uuem
-  const skpF = S('skp_q_sa').periods.length ? S('skp_q_sa') : S('skp_q'), kh = S('skp_q_kiir');
-  const skpX = skpF.periods.slice(), skpY = skpF.values.slice(); let kiirN = 0;
-  kh.periods.forEach((p, i) => { if (p > (skpF.periods.at(-1) || '') && kh.values[i] != null) { skpX.push(p); skpY.push(kh.values[i]); kiirN++; } });
-  const skp = skpY.length ? { p: skpX.at(-1), v: skpY.at(-1), v0: skpY.at(-2), p0: skpX.at(-2), kiir: kiirN > 0 } : null;
+  const skpR = skpRida(S), skpX = skpR.periods.slice(), skpY = skpR.values.slice(), kiirN = skpR.n;
+  const skp = skpY.length ? { p: skpX.at(-1), v: skpY.at(-1), v0: skpY.at(-2), p0: skpX.at(-2), kiir: kiirN > 0, korr: skpR.korr(skpX.at(-1)) } : null;
   const eksY = aastaga(S('kaup_m')), jaeY = aastaga(S('jaem_m_idx')), regY = aastaga(S('regtootud_m'));
   const esiA = viim(S('esi_m')), esiH = viim(S('esi_m_hinnang'));
   const esi = esiH && (!esiA || esiH.p > esiA.p) ? { ...esiH, hinnang: true } : esiA;
@@ -2218,7 +2224,7 @@ function buildUlevaade() {
   const kpid = el('div', 'ul-kpid');
   const kpi = (nimi, arv, yhik, s, mTekst, spark) => { const k = el('div', 'ul-kaart ul-kpi'); k.innerHTML = `<span class="kn">${nimi}</span><span class="ka">${arv}${yhik ? `<small>${yhik}</small>` : ''}</span><span class="km ${s.c}">${s.m} ${mTekst}</span>${spark}`; kpid.append(k); };
   if (u.skp) { const d = u.skp.v0 == null ? null : u.skp.v - u.skp.v0, s = suund(d ?? 0, 1);
-    kpi(`SKP reaalkasv · ${esc(silt(u.skp.p))} kv${u.skp.kiir ? ' (kiirhinnang)' : ''}`, miinus(u.skp.v) + pr(u.skp.v), '%', s, d == null ? '' : `${pr(d)} pp kvartaliga`, sade(u.skpY.slice(-12).filter((v) => v != null), s.c)); }
+    kpi(`SKP reaalkasv · ${esc(silt(u.skp.p))} kv${u.skp.kiir ? ' (kiirhinnang)' : ''}`, miinus(u.skp.v) + pr(u.skp.v), '%', s, [d == null ? '' : `${pr(d)} pp kvartaliga`, u.skp.korr == null ? '' : `korrigeeritult ${miinus(u.skp.korr)}${pr(u.skp.korr)}%`].filter(Boolean).join(' · '), sade(u.skpY.slice(-12).filter((v) => v != null), s.c)); }
   if (u.reg) { const s = suund(u.regA ? u.regA.v : 0, -1);
     kpi(`Registreeritud töötud · ${esc(silt(u.reg.p))}`, f0(u.reg.v), '', s, u.regA ? `${pr(u.regA.v)}% aastaga` : '', sade(u.regSaba, s.c)); }
   if (u.eks) { const s = suund(u.eks.v, 1);
