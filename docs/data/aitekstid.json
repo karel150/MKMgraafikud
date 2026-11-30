@@ -1,62 +1,62 @@
 {
- "uuendatud": "2026-11-30T06:14:28.724Z",
+ "uuendatud": "2026-11-30T09:06:18.186Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
    "laused": [
-    "Eesti majandus kasvab mõõdukalt ja kasv kiirenes kolmandas kvartalis aastaga 2,9 %-ni, kuid üldpilt on vastuoluline.",
-    "Kõige järsemalt on muutunud hinnatõus: tarbijahinnad tõusid oktoobris aastaga 4,2 %, augustis oli tõus vaid 1,5 %.",
-    "Töötleva tööstuse toodang oli septembris 3,6 % suurem, kuigi veel juunis oli see languses.",
-    "Kaupade eksport kasvas septembris 12,3 %, jaemüügi maht oli oktoobris aga 0,3 % väiksem kui aasta varem.",
-    "Tööturg on vastuoluline: registreeritud töötuid oli 11,6 % vähem kui aasta varem, kuid töötuse määr tõusis kolmandas kvartalis 7,9 %-ni ja vabu töökohti jäi vähemaks."
+    "Eesti majandus kasvab kiiremini kui teises kvartalis, kuid üldpilt on vastuoluline.",
+    "Sisemajanduse koguprodukt oli kolmandas kvartalis 3,2 % suurem kui aasta varem, teises kvartalis 1,9 %.",
+    "Kõige enam eristub töötuse määr: tööjõu-uuringu järgi oli see kolmandas kvartalis 7,9 %, teises kvartalis aga 6,6 %.",
+    "Registreeritud töötuid oli oktoobri lõpus 11,6 % vähem kui aasta varem, kuid vabu töökohti on kuust kuusse vähem.",
+    "Tööstus ja eksport kasvasid septembris, jaemüük langes oktoobris 0,3 %, hinnad tõusid 4,2 % ja majandususaldus on keskmisest madalam."
    ],
-   "rohk": "majandus kasvab mõõdukalt",
-   "rasi": "22a097ec33c74750",
+   "rohk": "majandus kasvab kiiremini kui teises kvartalis",
+   "rasi": "ba991d0d34d6f4ae",
    "aeg": "2026-11-30"
   },
   "indeksid": {
    "laused": [
-    "Eesti on rahvusvahelistes edetabelites tipus maksusüsteemi, iduettevõtluse ja internetiühenduste poolest, kuid üldises konkurentsivõimes jääb ta riikide esimesse poolde.",
-    "Maailma parimate hulka kuulub Eesti ka majandusvabaduse, vähese korruptsiooni, globaalse innovatsiooni ja talentide poolest.",
-    "Digitaalse konkurentsivõime ning Euroopa Liidu innovatsiooni edetabelis on tulemus tagasihoidlikum.",
+    "Eesti paistab rahvusvahelistes edetabelites silma maksusüsteemi, iduettevõtluse ja internetiühenduste poolest.",
+    "Maailma parimate hulka kuulub ta ka majandusvabaduse, vähese korruptsiooni, innovatsiooni ja talentide edetabelis.",
+    "Digitaalse, ELi innovatsiooni ja üldise konkurentsivõime edetabelis on Eesti riikide esimeses pooles, kuid mitte tipus, ning Lätit ja Leedut edestab ta enamasti, Soomest jääb maha.",
     "Eelmise väljaandega võrreldes on Eesti tõusnud korruptsioonitaju ja üldise konkurentsivõime edetabelis, kuid langenud majandusvabaduse, globaalse innovatsiooni, talentide ja digitaalse konkurentsivõime edetabelis."
    ],
-   "rohk": "tipus maksusüsteemi, iduettevõtluse ja internetiühenduste",
-   "rasi": "dd4cce828c48abe8",
-   "aeg": "2026-11-19"
+   "rohk": "paistab rahvusvahelistes edetabelites silma",
+   "rasi": "2629f6f709cf28d9",
+   "aeg": "2026-11-30"
   },
   "vordlus_M": {
    "laused": [
-    "Eesti on kuuandmete põhjal võrdlusriikide seas kasvult pigem tagapool, hinnatõusult aga eesotsas.",
-    "Majandus kasvas aastaga 2,2%, mis on nelja riigi seas kolmas koht, ja tööstustoodangu kasv oli viie riigi seas neljas.",
-    "Tarbijahinnad tõusid 3,6%, mis on hinnatõusu kiiruselt viiest riigist teine koht.",
-    "Tööpuudus on kahes riigis Eestist kõrgem, ettevõtete uute laenude intress 4,71% on aga euroala keskmisest kõrgem."
+    "Eesti majanduskasv jääb võrdlusriikide seas tagasihoidlikuks: aastakasv oli 2,2%, tööstustoodangu kasv on viie riigi seas neljandal kohal.",
+    "Tarbijahinnad tõusid 3,6%, mis on viie riigi seas teine kiireim tempo, kõige kiiremini tõusid hinnad Leedus.",
+    "Töötuse määr 8,0% jääb viie riigi seas keskmisele kohale ja ettevõtete uute laenude intress 4,71% on euroala keskmisest kõrgem.",
+    "Võrreldavatest näitajatest on Eestil 4 puhul võrdlusriikide kõrgeim ja 7 puhul madalaim väärtus, kuid kõrgem väärtus ei tähenda alati paremat tulemust."
    ],
-   "rohk": "kasvult pigem tagapool",
-   "rasi": "6fa75d564c032d0c",
-   "aeg": "2026-11-27"
+   "rohk": "majanduskasv jääb võrdlusriikide seas tagasihoidlikuks",
+   "rasi": "97d4eff893e75589",
+   "aeg": "2026-11-30"
   },
   "vordlus_Q": {
    "laused": [
-    "Eesti jääb võrdlusriikide seas tööstuses ja majanduskasvus tahapoole, kuid hinnatõus on siin enamikust riikidest aeglasem.",
-    "Töötleva tööstuse toodang kasvas 2,0%, mis on viie riigi seas kõige nõrgem tulemus, ja majanduskasv 2,2% jääb neljast võrdlusriigist kolmandaks.",
-    "Tarbijahindade tõus 2,1% on viie riigi seas alles neljas, seega kerkisid hinnad aeglasemalt kui enamikus võrdlusriikides.",
-    "Töötuse määr 7,8% jääb viie riigi keskele, ettevõtete uute laenude intressimäär 4,78% on aga kõrgem kui euroala keskmine."
+    "Eesti on võrdlusriikide seas tööstuses ja laenude hinnas tagapool, tarbijahindade kasvult aga aeglasemate hulgas.",
+    "Töötleva tööstuse toodang kasvas 2,0%, mis on viie riigi seas kõige nõrgem tulemus, ja kogu majanduse kasv 2,2% jääb Rootsist maha.",
+    "Tarbijahinnad tõusid 2,1% ning töötuse määr 7,8% jääb viie riigi võrdluses keskele.",
+    "Ettevõtete uute laenude intressimäär 4,78% on euroala keskmisest 3,82% kõrgem."
    ],
-   "rohk": "jääb võrdlusriikide seas tööstuses ja majanduskasvus tahapoole",
-   "rasi": "3893bb61f7c11195",
-   "aeg": "2026-11-26"
+   "rohk": "tööstuses ja laenude hinnas tagapool",
+   "rasi": "85579a89cf62931a",
+   "aeg": "2026-11-30"
   },
   "vordlus_A": {
    "laused": [
-    "Eesti majanduskasv jäi võrdlusriikidest maha: 1,3% oli viie riigi seas neljas tulemus.",
-    "Tarbijahinnad tõusid Eestis 4,8%, kiiremini kui üheski teises võrdlusriigis, Soomes oli tõus 1,8%.",
-    "Ettevõtete uute laenude intressimäär oli 4,93%, nelja riigi seas kõrgeim ja euroala keskmisest 3,70% kõrgem.",
-    "Töötuse määr 7,5% ja töötleva tööstuse kasv paigutavad Eesti riikide keskele, kuid liidrikohta ei näita neist kumbki."
+    "Eesti majanduskasv on võrdlusriikide seas nõrk ja hinnad tõusevad neist kiiremini kui üheski teises.",
+    "Majandus kasvas 1,3%, kõrgeim kasv oli Leedus 3,0%.",
+    "Tarbijahinnad tõusid Eestis 4,8%, madalaim tõus oli Soomes 1,8%, ja ettevõtete uute laenude intress on nelja riigi kõrgeim.",
+    "Töötleva tööstuse kasv ja töötuse määr jäävad mõlemad keskele, kolmandale kohale viiest."
    ],
-   "rohk": "majanduskasv jäi võrdlusriikidest maha",
-   "rasi": "d8ad6b27e325bb02",
-   "aeg": "2026-11-26"
+   "rohk": "majanduskasv on võrdlusriikide seas nõrk",
+   "rasi": "399ad4427960befe",
+   "aeg": "2026-11-30"
   }
  }
 }
