@@ -1,18 +1,18 @@
 {
- "uuendatud": "2026-11-27T16:33:58.519Z",
+ "uuendatud": "2026-11-30T06:14:28.724Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
    "laused": [
-    "Eesti majandus kasvab mõõdukalt, kuid pilt on vastuoluline, sest tööturu näitajad ei liigu ühes suunas.",
-    "Sisemajanduse koguprodukt oli kiirhinnangu järgi kolmandas kvartalis 2,2 % suurem kui aasta varem ning töötleva tööstuse toodang ja eksport olid septembris samuti plussis.",
-    "Kõige enam eristub tööturg: tööjõu-uuringu töötuse määr tõusis kolmandas kvartalis 7,9 %-ni, teises kvartalis oli see 6,6 %.",
-    "Registreeritud töötuid oli oktoobri lõpus 11,6 % vähem kui aasta varem, kuid Töötukassa vahendatavate vabade töökohtade arv on juulist oktoobrini iga kuuga vähenenud.",
-    "Tarbijahinnad tõusid oktoobris aastaga 4,2 % ja hinnatõus kiirenes, jaemüügi maht aga oli 0,3 % väiksem kui aasta varem."
+    "Eesti majandus kasvab mõõdukalt ja kasv kiirenes kolmandas kvartalis aastaga 2,9 %-ni, kuid üldpilt on vastuoluline.",
+    "Kõige järsemalt on muutunud hinnatõus: tarbijahinnad tõusid oktoobris aastaga 4,2 %, augustis oli tõus vaid 1,5 %.",
+    "Töötleva tööstuse toodang oli septembris 3,6 % suurem, kuigi veel juunis oli see languses.",
+    "Kaupade eksport kasvas septembris 12,3 %, jaemüügi maht oli oktoobris aga 0,3 % väiksem kui aasta varem.",
+    "Tööturg on vastuoluline: registreeritud töötuid oli 11,6 % vähem kui aasta varem, kuid töötuse määr tõusis kolmandas kvartalis 7,9 %-ni ja vabu töökohti jäi vähemaks."
    ],
    "rohk": "majandus kasvab mõõdukalt",
-   "rasi": "8508674b4528f231",
-   "aeg": "2026-11-27"
+   "rasi": "22a097ec33c74750",
+   "aeg": "2026-11-30"
   },
   "indeksid": {
    "laused": [
