@@ -111,6 +111,9 @@ kaart 56b PPS-taset ajas.
   2020 = 100), laaditakse DBnomicsi API kaudu (`api.db.nomics.world/v22/series/AMECO/ZVGDF`, võtit
   pole vaja). Komisjoni prognoosiaastaid ei võeta: alles jäävad aastad enne jooksvat aastat.
   Graafikute lehel on Eesti ja EL-27, võrdluslehel ka naaberriigid.
+  AMECO uueneb kaks korda aastas ja DBnomics on vahel aeglane, seega päritakse TFP-d kord nädalas:
+  kolmapäeviti või siis, kui viimasest katsest (`naitajad.json` väli `tfp_uuendatud`, ka ebaõnnestunud
+  katse) on möödas vähemalt 7 päeva. Nii tuleb DBnomicsi tõrke korral hoiatus kõige rohkem kord nädalas. Ooteaeg on 120 s, `AMECO_ALATI=1` sunnib uuendama.
 * **Näitaja 53, tootlikkus tegevusalati**: lisandväärtus töötatud tunni kohta, 2015 = 100.
   Mahu muutus tuleb Eurostati andmestikust `nama_10_a10` (B1G, `CLV_PCH_PRE`) ja tunnid andmestikust
   `nama_10_a10_e` (EMP_DC, `THS_HW`). Aheldatud mahu aastamuutus ei sõltu Eurostati baasaastast.
