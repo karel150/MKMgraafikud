@@ -2238,26 +2238,24 @@ function buildUlevaade() {
   if (u.skpY.length > 2) {
     const n = Math.min(u.skpY.length, 12), x = u.skpX.slice(-n), y = u.skpY.slice(-n), kiir0 = n - u.kiirN;
     const k = el('section', 'ul-kaart');
-    k.innerHTML = `<h2>SKP kasv kvartalite kaupa</h2><p class="al">Muutus võrreldes eelmise aasta sama kvartaliga, %, sesoonselt ja tööpäevade arvuga korrigeeritud${u.kiirN ? '. Katkendjoon on kiirhinnang.' : '.'}</p>`;
+    k.innerHTML = `<h2>SKP kasv kvartalite kaupa</h2><p class="al">Muutus võrreldes eelmise aasta sama kvartaliga, %, korrigeerimata (nagu Statistikaameti uudises)${u.kiirN ? '. Oranž tulp on kiirhinnang, mis avaldatakse sesoonselt ja tööpäevade arvuga korrigeerituna.' : '.'}</p>`;
     const dom = el('div', 'ul-skp'); dom.setAttribute('role', 'img');
     dom.setAttribute('aria-label', `SKP kasv ${silt(x[0])} kuni ${silt(x.at(-1))}; viimane väärtus ${f1(y.at(-1))} %.`);
     k.append(dom);
     const nupp = el('div', 'ul-nupud', `<button type="button" class="ul-nupp" data-ava="majandus">Kõik ${GROUPS.reduce((a, g) => a + g.items.length, 0)} näitajat</button>`); k.append(nupp);
     rida2.append(k);
     charts.ulevaade.push({ dom, opt: () => {
-      const t = T(), lbl = (c) => ({ show: true, position: 'top', distance: 8, color: c, fontSize: 12, fontWeight: 600, formatter: (p) => f1(p.value) });
-      return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 18, right: 26, top: 30, bottom: 6, containLabel: true },
-        tooltip: { trigger: 'axis', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 }, axisPointer: { lineStyle: { color: t.muted } },
+      const t = T();
+      return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 18, right: 18, top: 30, bottom: 6, containLabel: true },
+        tooltip: { trigger: 'axis', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 }, axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,140,160,.12)' } },
           formatter: (ps) => { const p = ps.find((q) => q.value != null); return p ? `${esc(p.name)} kv<br><b>${f1(p.value)} %</b>${p.dataIndex >= kiir0 ? ' (kiirhinnang)' : ''}` : ''; } },
-        xAxis: { type: 'category', data: x.map(silt), boundaryGap: false, axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } },
+        xAxis: { type: 'category', data: x.map(silt), axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } },
           axisLabel: { color: t.muted, fontSize: 11, interval: 0, hideOverlap: true, formatter: (v) => (v.endsWith(' I') ? v : v.split(' ')[1]) } },
         yAxis: { type: 'value', splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, formatter: (v) => nf(Number.isInteger(v) ? 0 : 1).format(v) } },
-        series: [
-          { type: 'line', data: y.map((v, i) => (i < kiir0 ? v : null)), symbol: 'circle', symbolSize: 9, lineStyle: { color: t.s1, width: 3 }, itemStyle: { color: t.surface, borderColor: t.s1, borderWidth: 2.5 },
-            areaStyle: { color: t.s1, opacity: 0.09 }, label: lbl(t.fg), markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: t.muted, width: 1 }, data: [{ yAxis: 0 }] } },
-          { type: 'line', data: y.map((v, i) => (i >= kiir0 - 1 ? v : null)), symbol: 'circle', symbolSize: (v, p) => (p.dataIndex >= kiir0 ? 13 : 0), lineStyle: { color: t.s2, width: 3, type: 'dashed' },
-            itemStyle: { color: t.s2 }, label: { ...lbl(t.s2), formatter: (p) => (p.dataIndex >= kiir0 ? f1(p.value) : '') } },
-        ] };
+        series: [{ type: 'bar', barCategoryGap: '30%',
+          data: y.map((v, i) => ({ value: v, itemStyle: { color: i >= kiir0 ? t.s2 : v < 0 ? t.neg : t.s1, borderRadius: v < 0 ? [0, 0, 3, 3] : [3, 3, 0, 0] } })),
+          label: { show: true, color: t.fg, fontSize: 12, fontWeight: 600, formatter: (p) => f1(p.value), position: 'top', distance: 6 }}],
+      };
     } });
   }
   const kohad = INDEXES.filter((ix) => ix.prio === 1 && ix.rank && ix.of).map((ix) => ({ ix, osa: 1 - (ix.rank - 1) / (ix.of - 1) })).sort((a, b) => b.osa - a.osa).slice(0, 6);
