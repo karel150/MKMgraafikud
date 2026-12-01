@@ -1,0 +1,28 @@
+name: ajutine-uuring
+on:
+  push:
+    branches: [ajutine-uuring]
+permissions:
+  contents: write
+jobs:
+  uuri:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Maakondade piirid
+        run: |
+          set -x
+          curl -sL -A "Mozilla/5.0" -o maakond.zip "https://geoportaal.maaamet.ee/docs/haldus_asustus/maakond_shp.zip"
+          file maakond.zip; unzip -o maakond.zip -d mk | tail -5 || true
+          ls -la mk || true
+          S=$(ls mk/*.shp 2>/dev/null | head -1)
+          if [ -n "$S" ]; then
+            npx -y mapshaper@0.6 -i "$S" encoding=utf8 -filter-islands min-area=3km2 -simplify 0.4% keep-shapes -proj wgs84 -filter-fields MKOOD,MNIMI -info -o format=geojson precision=0.001 maakonnad.geojson
+            ls -la maakonnad.geojson; head -c 400 maakonnad.geojson
+          fi
+      - name: Salvesta harusse
+        run: |
+          git init -q t && cd t && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth 1 origin ajutine-uuring && git checkout -q FETCH_HEAD
+          cp ../maakonnad.geojson . && git add maakonnad.geojson
+          git -c user.name=robot -c user.email=robot@users.noreply.github.com commit -q -m "Ajutine: maakonnad.geojson [skip ci]"
+          git push -q origin HEAD:refs/heads/ajutine-tulemus -f
