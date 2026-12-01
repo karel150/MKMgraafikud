@@ -1021,11 +1021,14 @@ ameco_seeriad <- local({
 # kord nädalas nagu PortWatchi ja AMECO-t (kolmapäeviti või kui viimasest katsest on möödas
 # vähemalt 7 päeva; naitajad.json väli kinnisvara_uuendatud). KINNISVARA_ALATI=1 sunnib uuendama.
 KV_API <- "https://statistika.kataster.ee/api/tehingud/hinnad"
+# Tõsta, kui päringute seadistus muutub: siis uuendatakse kohe, mitte alles järgmisel uuenduspäeval
+KV_VERSIOON <- 2L
 KV_ALGUS <- 2015L
 # Piirkonnad: nimi -> päringu parameetrid (piirkondId 1 = Eesti, 2 = Eesti ilma Tallinnata)
 KV_PIIRKONNAD <- list(
   eesti = list(mkKood = "", ovKood = "", piirkondId = "1"),
-  ilma_tallinnata = list(mkKood = "", ovKood = "", piirkondId = "2"),
+  # piirkond 2 vajab välistust, muidu annab liides kogu Eesti (nii teeb ka statistika.kataster.ee leht)
+  ilma_tallinnata = list(mkKood = "", ovKood = "", piirkondId = "2", valistus = "tallinn"),
   tallinn = list(mkKood = "0037", ovKood = "0784", piirkondId = "0"),
   tartu = list(mkKood = "0079", ovKood = "0793", piirkondId = "0"))
 KV_MAAKONNAD <- c("0037" = "Harju", "0039" = "Hiiu", "0045" = "Ida-Viru", "0050" = "Jõgeva", "0052" = "Järva",
@@ -1034,9 +1037,11 @@ KV_MAAKONNAD <- c("0037" = "Harju", "0039" = "Hiiu", "0045" = "Ida-Viru", "0050"
 .kv_malu <- new.env(parent = emptyenv())
 kv_uuenda <- function() {
   if (!is.null(.kv_malu$uuenda)) return(.kv_malu$uuenda)
-  eelmine <- tryCatch(as.Date(loe_json("naitajad.json")$kinnisvara_uuendatud), error = function(e) NA)
+  vana <- tryCatch(loe_json("naitajad.json"), error = function(e) list())
+  eelmine <- tryCatch(as.Date(vana$kinnisvara_uuendatud), error = function(e) NA)
   tana <- Sys.Date()
-  otsus <- identical(Sys.getenv("KINNISVARA_ALATI"), "1") || length(eelmine) != 1 || is.na(eelmine) ||
+  otsus <- identical(Sys.getenv("KINNISVARA_ALATI"), "1") || !identical(as.integer(vana$kinnisvara_versioon), KV_VERSIOON) ||
+    length(eelmine) != 1 || is.na(eelmine) ||
     as.integer(format(tana, "%u")) == 3L || as.numeric(tana - eelmine) >= 7
   message("Kinnisvara: ", if (otsus) "uuendatakse" else paste0("jäetakse vahele (viimati ", eelmine, ")"))
   .kv_malu$uuenda <- otsus
