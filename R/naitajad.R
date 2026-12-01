@@ -503,6 +503,7 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
     sadamad_kiire = sadamad_kiire,
     kinnisvara_maakonnad = kinnisvara_maakonnad,
     kinnisvara_uuendatud = kinnisvara_uuendatud,
+    kinnisvara_versioon = if (kv_uuenda()) KV_VERSIOON else vana_pw$kinnisvara_versioon,
     sadamad_uuendatud = sadamad_uuendatud,
     tfp_uuendatud = tfp_uuendatud,
     seeriad   = lapply(tul, function(r) seeria_json(r$seeria)),
