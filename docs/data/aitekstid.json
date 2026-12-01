@@ -1,5 +1,5 @@
 {
- "uuendatud": "2026-12-01T06:11:08.597Z",
+ "uuendatud": "2026-12-01T10:54:36.468Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
@@ -27,13 +27,13 @@
   },
   "vordlus_M": {
    "laused": [
-    "Eesti on võrdlusriikide seas kasvult keskel, kuid hinnatõus on kiire ja tööstuse kasv aeglane.",
-    "Majanduskasv oli aastaga 2,2%, Rootsist väiksem ja Soomest suurem, kuid tööstustoodang kasvas viie riigi seas vaid neljandana.",
-    "Tarbijahinnad tõusid 3,6%, kiiremini kerkisid need vaid Leedus, ning töötuse määr 8,0% on Soomest madalam, kuid Leedust kõrgem.",
-    "Uute ettevõttelaenude intressimäär oli 4,71%, mis ületab euroala keskmist 3,90%."
+    "Eesti on võrdlusriikide seas enamasti keskel, kuid tööstuse kasv on teistest nõrgem ja hinnatõus kiire.",
+    "Majandus kasvas aastaga 2,2% ja oli kasvult kolmas, kuid töötleva tööstuse 3,6% kasv jäi viiest riigist alles neljandaks.",
+    "Tarbijahinnad tõusid novembris 4,3%, kiirem oli hinnatõus vaid Leedus.",
+    "Töötus oli septembris 8,0% ja jäi viie riigi keskele, ettevõtete uute laenude intress 4,71% ületas aga euroala keskmist."
    ],
-   "rohk": "kasvult keskel",
-   "rasi": "ecf8cb0fad167edb",
+   "rohk": "enamasti keskel",
+   "rasi": "51f686a0e6dd46db",
    "aeg": "2026-12-01"
   },
   "vordlus_Q": {
