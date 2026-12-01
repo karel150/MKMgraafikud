@@ -448,6 +448,27 @@
    "nimi": "Reaalpalga kasv",
    "kirjeldus": "Keskmise brutokuupalga aastakasv, millest on lahutatud sama perioodi tarbijahindade aastamuutus",
    "miks": "Näitab, kas palga ostujõud kasvab: positiivne väärtus tähendab, et palk tõuseb kiiremini kui hinnad"
+  },
+  "57": {
+   "valdkond": "Ehitus ja kinnisvara",
+   "peamine": false,
+   "nimi": "Korteri ruutmeetri hind",
+   "kirjeldus": "Korteriomandite ostu-müügitehingute mediaanhind ruutmeetri kohta Eestis, Tallinnas, Tartu linnas ja mujal Eestis",
+   "miks": "Näitab eluasemeturu hinnataset ja selle muutust piirkonniti"
+  },
+  "58": {
+   "valdkond": "Ehitus ja kinnisvara",
+   "peamine": false,
+   "nimi": "Korteritehingute arv",
+   "kirjeldus": "Korteriomandite ostu-müügitehingute arv ja koguväärtus Eestis",
+   "miks": "Näitab eluasemeturu aktiivsust, mis reageerib intressimäärade ja kindlustunde muutustele tavaliselt kiiremini kui hind"
+  },
+  "59": {
+   "valdkond": "Ehitus ja kinnisvara",
+   "peamine": false,
+   "nimi": "Korteri ruutmeetri hind maakondades",
+   "kirjeldus": "Korteriomandite ostu-müügitehingute mediaanhind ruutmeetri kohta maakondade kaupa viimase 12 kuu jooksul",
+   "miks": "Näitab eluasemete hinnataseme piirkondlikke erinevusi"
   }
  }
 }

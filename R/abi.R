@@ -128,7 +128,8 @@ http_json <- function(url, query = list(), katseid = 3, ooteaeg = 60) {
   aja_kontroll(sub("\\?.*$", "", url))
   vastus <- NULL
   for (k in seq_len(katseid)) {
-    vastus <- tryCatch(GET(url, query = query, timeout(ooteaeg)), error = function(e) e)
+    # Tühja päringuloendi korral saadetakse aadress muutmata (httr kodeeriks nt komad ümber)
+    vastus <- tryCatch(if (length(query)) GET(url, query = query, timeout(ooteaeg)) else GET(url, timeout(ooteaeg)), error = function(e) e)
     if (!inherits(vastus, "error") && status_code(vastus) == 200) break
     if (k < katseid) Sys.sleep(5 * k)
   }
@@ -1014,6 +1015,95 @@ ameco_seeriad <- local({
     tulemus
   }
 })
+
+# ---- Kinnisvara tehingud (Maa- ja Ruumiameti tehingute andmebaas) -------------
+# statistika.kataster.ee hinnastatistika JSON-liides. Andmed uuenevad üle nädala, seega päritakse
+# kord nädalas nagu PortWatchi ja AMECO-t (kolmapäeviti või kui viimasest katsest on möödas
+# vähemalt 7 päeva; naitajad.json väli kinnisvara_uuendatud). KINNISVARA_ALATI=1 sunnib uuendama.
+KV_API <- "https://statistika.kataster.ee/api/tehingud/hinnad"
+KV_ALGUS <- 2015L
+# Piirkonnad: nimi -> päringu parameetrid (piirkondId 1 = Eesti, 2 = Eesti ilma Tallinnata)
+KV_PIIRKONNAD <- list(
+  eesti = list(mkKood = "", ovKood = "", piirkondId = "1"),
+  ilma_tallinnata = list(mkKood = "", ovKood = "", piirkondId = "2"),
+  tallinn = list(mkKood = "0037", ovKood = "0784", piirkondId = "0"),
+  tartu = list(mkKood = "0079", ovKood = "0793", piirkondId = "0"))
+KV_MAAKONNAD <- c("0037" = "Harju", "0039" = "Hiiu", "0045" = "Ida-Viru", "0050" = "Jõgeva", "0052" = "Järva",
+  "0056" = "Lääne", "0060" = "Lääne-Viru", "0064" = "Põlva", "0068" = "Pärnu", "0071" = "Rapla",
+  "0074" = "Saare", "0079" = "Tartu", "0081" = "Valga", "0084" = "Viljandi", "0087" = "Võru")
+.kv_malu <- new.env(parent = emptyenv())
+kv_uuenda <- function() {
+  if (!is.null(.kv_malu$uuenda)) return(.kv_malu$uuenda)
+  eelmine <- tryCatch(as.Date(loe_json("naitajad.json")$kinnisvara_uuendatud), error = function(e) NA)
+  tana <- Sys.Date()
+  otsus <- identical(Sys.getenv("KINNISVARA_ALATI"), "1") || length(eelmine) != 1 || is.na(eelmine) ||
+    as.integer(format(tana, "%u")) == 3L || as.numeric(tana - eelmine) >= 7
+  message("Kinnisvara: ", if (otsus) "uuendatakse" else paste0("jäetakse vahele (viimati ", eelmine, ")"))
+  .kv_malu$uuenda <- otsus
+  otsus
+}
+# Üks päring: korteriomandite hinnad antud perioodidel (kuni 12 perioodi korraga, "AAAAKK-AAAAKK").
+# Tagastab KOKKU-read: periood, geoKood, arv, summa, mediaan ja keskmine €/m².
+# vahemik = TRUE: üks suvaline ajavahemik (nt viimased 12 kuud) ilma perioodid-parameetrita,
+# sest perioodina lubab liides ainult kuud, kvartalit või aastat.
+kv_paring <- function(perioodid, param, vahemik = FALSE) {
+  algus <- min(substr(perioodid, 1, 6)); lopp <- max(substr(perioodid, 8, 13))
+  q <- c(list(statistikaLiik = "korteriomand"), if (!vahemik) list(perioodid = paste(perioodid, collapse = ",")),
+         list(aastast = substr(algus, 1, 4), kuust = as.integer(substr(algus, 5, 6)),
+              aastani = substr(lopp, 1, 4), kuuni = as.integer(substr(lopp, 5, 6)),
+              asumKood = "", tehinguLiik = "", loikeAlt = 0, loikeYlevalt = 0), param)
+  q <- q[!vapply(q, is.null, logical(1))]
+  # Aadress pannakse ise kokku: liides ei tunnista komasid kujul %2C (httr kodeeriks need)
+  qs <- paste0(names(q), "=", vapply(q, function(x) gsub("%2C", ",", utils::URLencode(as.character(x), reserved = TRUE), fixed = TRUE), ""), collapse = "&")
+  v <- http_json(paste0(KV_API, "?", qs), list(), katseid = 2, ooteaeg = 45)
+  if (!is.data.frame(v) || !nrow(v)) stop("Kinnisvara: päring ei tagastanud andmeid.")
+  v <- v[v$nimi == "KOKKU", ]
+  num <- function(x) suppressWarnings(as.numeric(x))
+  peida <- if ("peidetud" %in% names(v)) v$peidetud %in% TRUE else FALSE
+  data.frame(periood = v$periood, geo = if ("geoKood" %in% names(v)) v$geoKood else NA,
+             arv = num(v$arv), summa = num(v$summa),
+             med = ifelse(peida, NA, num(v$yhikuHindMed)), keskm = ifelse(peida, NA, num(v$yhikuHindKeskm)),
+             stringsAsFactors = FALSE)
+}
+# Perioodide loend: kvartalid või aastad KV_ALGUS-st kuni viimase lõppenud kvartali/aastani
+kv_perioodid <- function(sag) {
+  tana <- Sys.Date(); y <- as.integer(format(tana, "%Y")); m <- as.integer(format(tana, "%m"))
+  if (sag == "A") return(sprintf("%d01-%d12", KV_ALGUS:(y - 1), KV_ALGUS:(y - 1)))
+  vq <- (m - 1) %/% 3                    # viimane lõppenud kvartal sel aastal (0 = eelmise aasta IV)
+  kv <- expand.grid(q = 1:4, a = KV_ALGUS:y)
+  kv <- kv[kv$a < y | kv$q <= vq, ]
+  sprintf("%d%02d-%d%02d", kv$a, kv$q * 3 - 2, kv$a, kv$q * 3)
+}
+kv_kood_periood <- function(p, sag) {
+  if (sag == "A") substr(p, 1, 4) else paste0(substr(p, 1, 4), "Q", (as.integer(substr(p, 5, 6)) + 2) %/% 3)
+}
+# Kõik andmed: list(<piirkond> = list(Q = df, A = df), maakonnad = df viimase 12 kuu kohta)
+kinnisvara_andmed <- function() {
+  if (!is.null(.kv_malu$andmed)) { if (inherits(.kv_malu$andmed, "error")) stop(.kv_malu$andmed); return(.kv_malu$andmed) }
+  tul <- tryCatch({
+    out <- lapply(KV_PIIRKONNAD, function(param) lapply(c(Q = "Q", A = "A"), function(sag) {
+      per <- kv_perioodid(sag)
+      d <- do.call(rbind, lapply(split(per, ceiling(seq_along(per) / 12)), kv_paring, param = param))
+      d$per <- kv_kood_periood(d$periood, sag)
+      d[order(d$per), ]
+    }))
+    # Maakonnad: viimased neli lõppenud kvartalit ühe vahemikuna (eraldi veakäsitlus, et maakondade
+    # tõrge ei rikuks põhiridu)
+    out$maakonnad <- tryCatch({
+      vq <- utils::tail(kv_perioodid("Q"), 4)
+      p12 <- paste0(substr(vq[1], 1, 6), "-", substr(vq[4], 8, 13))
+      mk <- kv_paring(p12, list(mkKood = paste(names(KV_MAAKONNAD), collapse = ","), ovKood = "", piirkondId = "0"), vahemik = TRUE)
+      mk$nimi <- unname(KV_MAAKONNAD[mk$geo])
+      list(periood = p12, read = mk[!is.na(mk$nimi), c("nimi", "arv", "med")])
+    }, error = function(e) e)
+    message("Kinnisvara ", utils::tail(out$eesti$Q$per, 1), ": Eesti mediaan ", utils::tail(out$eesti$Q$med, 1),
+            " €/m², Tallinn ", utils::tail(out$tallinn$Q$med, 1), " €/m², tehinguid ", utils::tail(out$eesti$Q$arv, 1))
+    out
+  }, error = function(e) e)
+  .kv_malu$andmed <- tul
+  if (inherits(tul, "error")) stop(tul)
+  tul
+}
 
 # ---- Perioodikoodid ----------------------------------------------------------
 # Lehel kasutatavad koodid: "2019M01", "2019Q1", "2021S2", "2019"

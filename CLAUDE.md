@@ -16,7 +16,8 @@ prognoosi ega poliitikasoovitust.
 ## Kuidas asjad liiguvad
 
 ```
-andmeallikad (Statistikaamet, Eurostat, ECB, EMTA, Maailmapank, Elering, IMF PortWatch, AMECO)
+andmeallikad (Statistikaamet, Eurostat, ECB, EMTA, Maailmapank, Elering, IMF PortWatch, AMECO,
+              Maa- ja Ruumiamet)
    → R/uuenda.R ja selle osad       → docs/data/*.json
    → tools/ai_kokkuvotted.mjs       → docs/data/aitekstid.json
    → docs/index.html loeb JSON-id   → graafikud brauseris
@@ -97,6 +98,6 @@ ainult koodi lugemisest ei piisa, sest vead tulevad välja alles joonistamisel.
   piiri salvestada.
   Uus päringufunktsioon peab kutsuma `aja_kontroll()`-i.
 * **IMF PortWatch** uueneb kord nädalas (kolmapäeviti) ja tal on oma ajaeelarve (6 min), vt README.
-  Samamoodi kord nädalas päritakse **AMECO** (TFP) DBnomicsist.
+  Samamoodi kord nädalas päritakse **AMECO** (TFP) DBnomicsist ja **Maa- ja Ruumiameti** korteritehingud.
 * `tools/indeksi_vorm.py` kirjutab CSV-d reavahetusega `\r\n`, ülejäänud failid (ka `tools/prognoosi_vorm.py` kirjutatav `andmed/prognoosid.csv`) on `\n`-ga.
 * Kasutaja e-posti aadress on isiklik info: ära kasuta seda mujal kui tema enda töö tuvastamiseks.

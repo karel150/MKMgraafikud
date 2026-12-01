@@ -417,6 +417,21 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
     if (!pw_uuenda() && !is.null(vana[[nimi]])) f <- function() vana[[nimi]]
     lisa(nimi, f, vahemik)
   }
+  # Korteriomandite tehingud (Maa- ja Ruumiamet): mediaan €/m², tehingute arv, koguväärtus (mln €)
+  for (pk in names(KV_PIIRKONNAD)) for (sag in c("Q", "A")) local({
+    piirkond <- pk; sg <- sag; suf <- if (sg == "Q") "_q" else "_a"
+    vali <- function(veerg, jagaja = 1) function() {
+      d <- kinnisvara_andmed()[[piirkond]][[sg]]; d <- d[!is.na(d[[veerg]]), ]
+      seeria(d$per, round(d[[veerg]] / jagaja, if (jagaja == 1) 0 else 1))
+    }
+    for (x in list(c("med", "kv_korter_med", 1, 100, 20000), c("arv", "kv_korter_arv", 1, 1, 100000),
+                   c("summa", "kv_korter_summa", 1e6, 0, 20000))) local({
+      nimi <- paste0(x[2], "_", piirkond, suf)
+      f <- vali(x[1], as.numeric(x[3]))
+      if (!kv_uuenda() && !is.null(vana[[nimi]])) f <- function() vana[[nimi]]
+      lisa(nimi, f, as.numeric(x[4:5]))
+    })
+  })
   lisa_pw("sadam_eksport_m", pw_ee("eksport"), c(0, 20000))
   lisa_pw("sadam_import_m", pw_ee("import"), c(0, 20000))
   lisa_pw("sadam_laevu_m", pw_ee("laevu"), c(0, 50000))
@@ -473,6 +488,12 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
       vana_pw$sadamad_kiire
     })
   sadamad_uuendatud <- if (pw_uuenda() && pw_onnestus()) format(Sys.Date()) else vana_pw$sadamad_uuendatud
+  kinnisvara_uuendatud <- if (kv_uuenda()) format(Sys.Date()) else vana_pw$kinnisvara_uuendatud
+  kinnisvara_maakonnad <- if (!kv_uuenda() && !is.null(vana_pw$kinnisvara_maakonnad)) vana_pw$kinnisvara_maakonnad else
+    tryCatch({ m <- kinnisvara_andmed()$maakonnad; if (inherits(m, "error")) stop(m); m }, error = function(e) {
+      hoiata("kinnisvara_maakonnad: ", conditionMessage(e), ". Jäetakse alles eelmine versioon.")
+      vana_pw$kinnisvara_maakonnad
+    })
   # Viimase katse kuupäev (ka ebaõnnestunud): aeglase DBnomicsi tõttu proovitakse kõige rohkem kord nädalas
   tfp_uuendatud <- if (ameco_uuenda()) format(Sys.Date()) else vana_pw$tfp_uuendatud
 
@@ -480,6 +501,8 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
     uuendatud = aeg_utc(),
     elekter_paev = elekter_paev,
     sadamad_kiire = sadamad_kiire,
+    kinnisvara_maakonnad = kinnisvara_maakonnad,
+    kinnisvara_uuendatud = kinnisvara_uuendatud,
     sadamad_uuendatud = sadamad_uuendatud,
     tfp_uuendatud = tfp_uuendatud,
     seeriad   = lapply(tul, function(r) seeria_json(r$seeria)),

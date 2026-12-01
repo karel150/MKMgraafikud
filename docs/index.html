@@ -484,7 +484,7 @@ const SEERIA_NAITAJA = {
   esi_m: ['13', ' punkti'], esi_m_hinnang: ['13', ' punkti'],
   tootus_q: ['14', '%'], regtootud_m: ['14b', ''], volg_a: ['15', '%'],
   vab_maar_q: ['16', '%'], vab_arv_q: ['16', ''], tk_vabad_m: ['16b', ''], tk_vabad_c_m: ['16c', ''],
-  tootl_el_a: ['36', '%'], tfp_a_ee: '52', tootl_el_pps_kokku_a: '56', tootl_el_nom_kokku_a: '56', tootl_ta_kokku_a: '53', tootl_ta_toostus_a: '53', tootl_ta_ehitus_a: '53', tootl_ta_kaubandus_a: '53', tootl_ta_info_a: '53', tootl_ta_kutse_a: '53', ulc_nom_q: ['17', '%'], ulc_real_q: ['17', '%'], ulc_nom_a: ['17', '%'], ulc_real_a: ['17', '%'],
+  tootl_el_a: ['36', '%'], tfp_a_ee: '52', kv_korter_med_eesti_q: '57', kv_korter_arv_eesti_q: '58', tootl_el_pps_kokku_a: '56', tootl_el_nom_kokku_a: '56', tootl_ta_kokku_a: '53', tootl_ta_toostus_a: '53', tootl_ta_ehitus_a: '53', tootl_ta_kaubandus_a: '53', tootl_ta_info_a: '53', tootl_ta_kutse_a: '53', ulc_nom_q: ['17', '%'], ulc_real_q: ['17', '%'], ulc_nom_a: ['17', '%'], ulc_real_a: ['17', '%'],
   kapital_q_osa: ['18', '%'], kapital_a_osa: ['18', '%'], kapital_q_yoy: '18', kapital_a_yoy: '18',
   ai_a_ee: ['19', '%'],
   jae_q_G45_47: ['20', '%'], jae_q_G45: ['20', '%'], jae_q_G47: ['20', '%'],
@@ -624,6 +624,22 @@ function koostaGrupid(D, META) {
     const k = S('tootl_el_pps_kokku_a');
     return xy(k, { series: SEKT_EL.filter(([, , c]) => c).map(([g, name, c]) => ({ name, c, y: joonda(k.periods, S(`tootl_el_pps_${g}_a`)) })) });
   };
+  // Korteriomandite tehingud (Maa- ja Ruumiamet)
+  const KV_PK = [['eesti', 'Eesti', '--dark-line'], ['tallinn', 'Tallinn', '--s1'], ['tartu', 'Tartu linn', '--s2'], ['ilma_tallinnata', 'Eesti ilma Tallinnata', '--s3']];
+  const kvHind = (suf, alg) => { const k = alg(S('kv_korter_med_eesti' + suf));
+    return xy(k, { series: KV_PK.map(([g, name, c]) => ({ name, c, y: joonda(k.periods, alg(S(`kv_korter_med_${g}${suf}`))) })) }); };
+  const kvAktiivsus = (suf, alg, perS, lag) => {
+    const a = alg(S('kv_korter_arv_eesti' + suf)), sm = S('kv_korter_summa_eesti' + suf), p = a.periods.at(-1);
+    if (!p) return xy(a);
+    const v = a.values.at(-1), v0 = a.values[a.values.length - 1 - lag], summa = sm.values[sm.periods.indexOf(p)];
+    return xy(a, pais(f0(v), '', perS(p), [v0 ? `${sgn(r1((v / v0 - 1) * 100))} % aastaga` : '', summa != null ? `koguväärtus ${f0(summa)} mln €` : ''].filter(Boolean).join(' · ')));
+  };
+  const kvMk = (() => { const m = D.kinnisvara_maakonnad; if (!m || !Array.isArray(m.read)) return null;
+    const r = m.read.filter((x) => x.med != null).sort((a, b) => b.med - a.med);
+    const per = `${silt(m.periood.slice(0, 4) + 'M' + m.periood.slice(4, 6))}–${silt(m.periood.slice(7, 11) + 'M' + m.periood.slice(11, 13))}`;
+    const top = r[0];
+    return top ? { x: [per], y: [top.med], series: r.map((x) => ({ name: x.nimi, y: [Math.round(x.med)] })), tulbaNimi: 'Mediaanhind, €/m²', esile: '',
+      ...pais(f0(top.med), '€/m²', `${top.nimi} maakond, ${per}`, '') } : null; })();
   const lvlPais = (lvlS, chgS, fmt, unit, prefix, kv) => {
     const l = viimane(lvlS), c = chgS.values.length ? chgS.values.at(-1) : null;
     return pais(fmt(l.v), unit, `${prefix}${kv ? silt(l.p) + ' kv' : silt(l.p)}`, c == null ? '' : sgn(c) + ' % aastaga');
@@ -873,7 +889,7 @@ function koostaGrupid(D, META) {
       F: { A: xy(S('tootl_el_a')) },
       src: 'Eurostat nama_10_lp_ulc', url: EUSTAT('nama_10_lp_ulc'),
       note: 'Hõivatu kohta loodud lisandväärtus ostujõu standardis. Katkendjoon on EL-27 keskmine (100).' },
-    { nr: '56', unitChip: '% EL-27 tasemest', kind: 'sektorid', unit: '%', dec: 0, head: 'level',
+    { nr: '56', unitChip: '% EL-27 tasemest', kind: 'sektorid', unit: '%', dec: 0, head: 'level', ref: 100,
       F: { A: sektEl() },
       src: 'Eurostat nama_10_a10, nama_10_a10_e', url: EUSTAT('nama_10_a10'),
       note: 'Tegevusala lisandväärtus hõivatu kohta (siseriiklik mõiste), Eesti protsendina EL-27 tasemest viimasel aastal. PPS arvestab hinnataseme erinevust, nominaalne võrdleb eurosid. Katkendjoon on EL-27 tase (100). Põllumajandus = A (koos metsanduse ja kalandusega), kaubandus ja veondus = G–I (koos majutuse ja toitlustusega), äriteenused = M–N (kutse-, teadus- ja tehnikaalane ning haldus- ja abitegevus). Pealkirjas kogu majandus PPS-is. Tabelis PPS aastate kaupa.' },
@@ -939,6 +955,18 @@ function koostaGrupid(D, META) {
       F: { M: puitF(Q, (s) => s), Q: puitF(Q, kuuKv, { note: 'Kvartali kilohind on kuude väärtuste summa jagatud koguste summaga.' }), A: puitF(S, (s) => koonda(s, aKey, 12, sum), { note: 'Aasta kilohind on kuude väärtuste summa jagatud koguste summaga. Poolikut aastat ei näidata.' }) },
       src: 'Eurostat Comext DS-045409', url: 'https://ec.europa.eu/eurostat/comext/newxtweb/',
       note: 'Puidu ja puittoodete (HS grupp 44) ekspordi väärtus jagatud kogusega, eksport kõikidesse riikidesse, jooksevhindades. Kilohind sõltub ka ekspordi koosseisust: kui odavama toote (nt küttepuidu) osa kasvab, langeb keskmine kilohind. Puitmajad (940610, alates 2017) ja puitmööbel (puitraamiga istmed 940161, 940169 ning puitmööbel 940330–940360) on eraldi joontena; need ei kuulu grupi 44 alla ega pealkirja summasse.' },
+    { nr: '57', unitChip: 'eurot ruutmeetri kohta', kind: 'lines', unit: ' €/m²', dec: 0, head: 'levelpct',
+      F: { Q: kvHind('_q', (s) => alates(s, ALGUS)), A: kvHind('_a', (s) => s) },
+      src: 'Maa- ja Ruumiamet, tehingute andmebaas', url: 'https://statistika.kataster.ee/kinnisvara/',
+      note: 'Korteriomandite (eluruumide) ostu-müügitehingute mediaanhind ruutmeetri kohta. Pealkirjas kogu Eesti. Mediaan sõltub ka sellest, milliseid kortereid perioodil müüakse (asukoht, suurus, uued või vanad). Maa- ja Ruumiameti päringuandmed on informatiivsed ega ole ametlik statistika; viimaseid kuid võidakse täiendada.' },
+    { nr: '58', unitChip: 'tehingute arv', kind: 'col', unit: '', dec: 0, head: 'custom',
+      F: { Q: kvAktiivsus('_q', (s) => alates(s, ALGUS), (p) => `${silt(p)} kv`, 4), A: kvAktiivsus('_a', (s) => s, (p) => p, 1) },
+      src: 'Maa- ja Ruumiamet, tehingute andmebaas', url: 'https://statistika.kataster.ee/kinnisvara/',
+      note: 'Korteriomandite (eluruumide) ostu-müügitehingute arv kogu Eestis; pealkirja kõrval tehingute koguväärtus. Tehingute arv reageerib turu muutustele tavaliselt kiiremini kui hind.' },
+    ...(kvMk ? [{ nr: '59', unitChip: 'eurot ruutmeetri kohta, viimased 12 kuud', kind: 'sektorid', unit: ' €/m²', dec: 0, head: 'custom',
+      F: { Q: kvMk, A: kvMk },
+      src: 'Maa- ja Ruumiamet, tehingute andmebaas', url: 'https://statistika.kataster.ee/kinnisvara/',
+      note: 'Korteriomandite ostu-müügitehingute mediaanhind ruutmeetri kohta maakondade kaupa viimase nelja lõppenud kvartali jooksul. Maakonda ei näidata, kui tehinguid oli alla viie.' }] : []),
     { nr: '39', unitChip: 'laevakülastuste arv', kind: 'col', unit: '', dec: 0, head: 'levelpct',
       F: { M: xy(Q('sadam_laevu_m')), Q: xy(kuuKv(Q('sadam_laevu_m')), { note: 'Kvartal on kuude summa.' }), A: xy(koonda(S('sadam_laevu_m'), aKey, 12, sum), { note: 'Aasta on kuude summa. Poolikut aastat ei näidata.' }) },
       src: 'UN Global Platform; IMF PortWatch', url: 'https://portwatch.imf.org/',
@@ -1591,14 +1619,17 @@ function economyOption(it) {
     const vf = (v) => (v == null ? '–' : nf(dec).format(v) + it.unit);
     base.legend = { ...legend, itemHeight: 8, icon: 'roundRect' };
     base.tooltip = { ...base.tooltip, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,140,160,.12)' } }, valueFormatter: vf };
-    base.xAxis = { type: 'value', min: 0, splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true } };
+    base.xAxis = { type: 'value', min: 0, splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, formatter: (v) => nf(telgKoma(v)).format(v) } };
     base.yAxis = { type: 'category', inverse: true, data: nimed, axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } },
-      axisLabel: { color: t.muted, fontSize: 12, formatter: (v) => (v === nimed[0] ? `{k|${v}}` : v), rich: { k: { color: t.fg, fontWeight: 700, fontSize: 12 } } } };
+      axisLabel: { color: t.muted, fontSize: 12, formatter: (v) => (v === (it.esile ?? nimed[0]) ? `{k|${v}}` : v), rich: { k: { color: t.fg, fontWeight: 700, fontSize: 12 } } } };
     const tulp = (name, c, rida) => ({ type: 'bar', name, barGap: '15%', barCategoryGap: '28%', itemStyle: { color: t.get(c) },
       data: rida.map((s) => (s && i >= 0 ? s.y[i] : null)),
       label: { show: true, position: 'right', distance: 4, color: t.fg, fontSize: 11, formatter: (p) => (p.value == null ? '' : nf(0).format(p.value)) } });
-    base.series = [tulp('PPS (hinnatasemega korrigeeritud)', '--s1', it.series), tulp('Nominaalne (eurodes)', '--s2', nimed.map((n) => it.nomSeries.find((s) => s.name === n)))];
-    base.series[0].markLine = { silent: true, symbol: 'none', lineStyle: { color: t.muted, type: 'dashed' }, label: { show: false }, data: [{ xAxis: 100 }] };
+    base.series = it.nomSeries
+      ? [tulp('PPS (hinnatasemega korrigeeritud)', '--s1', it.series), tulp('Nominaalne (eurodes)', '--s2', nimed.map((n) => it.nomSeries.find((s) => s.name === n)))]
+      : [tulp(it.tulbaNimi || '', '--s1', it.series)];
+    if (!it.nomSeries) { base.legend = { show: false }; base.grid.top = 6; }
+    if (it.ref != null) base.series[0].markLine = { silent: true, symbol: 'none', lineStyle: { color: t.muted, type: 'dashed' }, label: { show: false }, data: [{ xAxis: it.ref }] };
   } else if (it.kind === 'tulbad') {
     // Mitme rea muutused kõrvuti tulpadena (iga rida oma värviga)
     base.legend = { ...legend, itemHeight: 8, icon: 'roundRect' };
@@ -2113,7 +2144,8 @@ function koostaUlevaade(D) {
     tootus, tootusAasta: aastaTagasi(S('tootus_q'), tootus && tootus.p),
     palk, palkAasta: aastaTagasi(S('palk_q_lvl'), palk && palk.p), palkA: viim(S('palk_q_yoy')),
     vabad, vabadAasta: aastaTagasi(S('tk_vabad_m'), vabad && vabad.p),
-    esi, esiAasta: aastaTagasi(esiK, esi && esi.p), elekter: elektriPaev(D.elekter_paev), sadamad: D.sadamad_kiire || null };
+    esi, esiAasta: aastaTagasi(esiK, esi && esi.p), elekter: elektriPaev(D.elekter_paev), sadamad: D.sadamad_kiire || null,
+    korter: viim(S('kv_korter_med_eesti_q')), korterAasta: aastaTagasi(S('kv_korter_med_eesti_q'), (viim(S('kv_korter_med_eesti_q')) || {}).p) };
 }
 // Eesti elektri börsihinna päeva keskmine: tänane, kui see on failis, muidu viimane varasem päev
 function elektriPaev(E) {
@@ -2188,6 +2220,9 @@ function buildUlevaade() {
   if (u.vabad) lisa('Vabad töökohad', u.vabad, 1, f0(u.vabad.v),
     `Töötukassa vahendatavad vabad töökohad, ${silt(u.vabad.p)}${u.vabadAasta == null ? '' : `; aasta varem ${f0(u.vabadAasta)}`}`,
     u.vabadAasta == null ? null : u.vabad.v - u.vabadAasta);
+  if (u.korter) lisa('Korter', u.korter, 1, f0(u.korter.v) + ' €/m²',
+    `Korteriomandi ostu-müügi mediaanhind ruutmeetri kohta (Maa- ja Ruumiamet), ${silt(u.korter.p)} kv${u.korterAasta == null ? '' : `; aasta varem ${f0(u.korterAasta)} €/m²`}`,
+    u.korterAasta == null ? null : u.korter.v - u.korterAasta);
   if (u.sadamad && u.sadamad.eksport_varem > 0) {
     // Kiire näitaja: sadamate hinnanguline eksport viimase 28 päeva jooksul aastaga
     const s = u.sadamad, d = (s.eksport / s.eksport_varem - 1) * 100, kp = (x) => `${+x.slice(8)}.${+x.slice(5, 7)}.`;
