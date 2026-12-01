@@ -1136,23 +1136,41 @@ async function buildRegionaalne() {
   sisse.innerHTML = '<h2>Regionaalne statistika</h2><p>Näitajad maakondade kaupa. Maakonna kohal näeb täpset väärtust; tulpdiagramm kõrval järjestab maakonnad.</p>';
   root.append(sisse);
   const m = NAIT && NAIT.kinnisvara_maakonnad;
-  const read = m && Array.isArray(m.read) ? m.read : [];
-  if (!read.length) { root.append(el('p', 'tyhi', 'Maakondade andmeid ei õnnestunud laadida.')); return; }
+  // Perioodid: M = viimane lõppenud kuu, Q = kvartal, A = viimased 12 kuud (vanemas failis ainult A)
+  const PER = m ? Object.fromEntries(['M', 'Q', 'A'].map((k) => [k, (m.perioodid && m.perioodid[k]) || (k === 'A' && Array.isArray(m.read) ? m : null)])
+    .filter(([, v]) => v && Array.isArray(v.read) && v.read.length)) : {};
+  if (!Object.keys(PER).length) { root.append(el('p', 'tyhi', 'Maakondade andmeid ei õnnestunud laadida.')); return; }
   try { if (!maakondadeKaart) { maakondadeKaart = await laeJson('data/maakonnad.geojson'); echarts.registerMap('eesti', maakondadeKaart); } }
   catch (e) { console.error(e); root.append(el('p', 'tyhi', 'Maakondade kaarti ei õnnestunud laadida.')); return; }
   const kuu = (k) => silt(k.slice(0, 4) + 'M' + k.slice(4, 6));
-  const per = `${kuu(m.periood.slice(0, 6))}–${kuu(m.periood.slice(7, 13))}`;
-  const andmed = read.map((r) => ({ name: r.nimi, value: r.med == null ? null : Math.round(r.med), arv: r.arv }));
-  const olemas = andmed.filter((d) => d.value != null).sort((a, b) => b.value - a.value);
+  const perSilt = (p) => { const a = p.slice(0, 6), b = p.slice(7, 13);
+    if (a === b) return kuu(a);
+    if (a.slice(0, 4) === b.slice(0, 4) && +b.slice(4) - +a.slice(4) === 2 && (+a.slice(4) - 1) % 3 === 0) return silt(a.slice(0, 4) + 'Q' + ((+a.slice(4) + 2) / 3)) + ' kv';
+    return `${kuu(a)}–${kuu(b)}`; };
+  const NIMED = { M: 'Kuu', Q: 'Kvartal', A: '12 kuud' };
+  let valitud = PER.A ? 'A' : Object.keys(PER)[0], per = '', andmed = [], olemas = [], min = 0, max = 1;
+  const arvuta = () => { const v = PER[valitud]; per = perSilt(v.periood);
+    andmed = v.read.map((r) => ({ name: r.nimi, value: r.med == null ? null : Math.round(r.med), arv: r.arv }));
+    olemas = andmed.filter((d) => d.value != null).sort((a, b) => b.value - a.value);
+    min = olemas.length ? olemas.at(-1).value : 0; max = olemas.length ? olemas[0].value : 1; };
+  arvuta();
+  const bar = el('div', 'freqbar');
+  bar.innerHTML = `<span class="fl" id="reg-per-l">Periood</span><div class="seg" role="radiogroup" aria-labelledby="reg-per-l">` +
+    Object.keys(PER).map((k) => `<button type="button" role="radio" data-p="${k}" aria-checked="${k === valitud}" tabindex="${k === valitud ? 0 : -1}">${NIMED[k]}</button>`).join('') +
+    `</div><span class="fnote">Viimane lõppenud kuu, kvartal või viimased 12 kuud. Lühema perioodi korral on väikestes maakondades tehinguid vähe ja hind kõigub rohkem; viimase kuu andmeid võidakse veel täiendada.</span>`;
+  root.append(bar);
   const kaart = el('article', 'card');
   const head = el('div', 'card-head');
   head.append(el('div', 'card-title', '<h3>Korteri ruutmeetri hind maakondades</h3>'));
-  head.append(el('div', 'chips reg-chips', `<span class="chip">mediaanhind, eurot ruutmeetri kohta</span><span class="chip">${esc(per)}</span>`));
+  const kiibid = el('div', 'chips reg-chips');
+  head.append(kiibid);
   kaart.append(head);
   const sisu = el('div', 'reg-kaart');
   const kaartDom = el('div', 'reg-map'), tulbadDom = el('div', 'reg-tulbad');
   kaartDom.setAttribute('role', 'img');
-  kaartDom.setAttribute('aria-label', 'Eesti kaart: korteri mediaanhind maakonniti. ' + olemas.map((d) => `${d.name} ${d.value} €/m²`).join(', ') + '.');
+  const silte = () => { kiibid.innerHTML = `<span class="chip">mediaanhind, eurot ruutmeetri kohta</span><span class="chip">${esc(per)}</span>`;
+    kaartDom.setAttribute('aria-label', `Eesti kaart: korteri mediaanhind maakonniti, ${per}. ` + olemas.map((d) => `${d.name} ${d.value} €/m²`).join(', ') + '.'); };
+  silte();
   tulbadDom.setAttribute('aria-hidden', 'true');
   sisu.append(kaartDom, tulbadDom);
   kaart.append(sisu);
@@ -1160,7 +1178,6 @@ async function buildRegionaalne() {
   kaart.append(el('div', 'card-foot', '<span>Allikas: <a href="https://statistika.kataster.ee/kinnisvara/" target="_blank" rel="noopener">Maa- ja Ruumiamet, tehingute andmebaas</a></span>'));
   root.append(kaart);
   const vf = (v) => (v == null ? 'andmed puuduvad' : nf(0).format(v) + ' €/m²');
-  const min = olemas.length ? olemas.at(-1).value : 0, max = olemas.length ? olemas[0].value : 1;
   charts.regionaalne.push({ dom: kaartDom, inst: null, opt: () => { const t = T();
     return { animation: false, textStyle: { fontFamily: t.font },
       tooltip: { trigger: 'item', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
@@ -1180,6 +1197,12 @@ async function buildRegionaalne() {
       yAxis: { type: 'category', inverse: true, data: olemas.map((d) => d.name), axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 12 } },
       series: [{ type: 'bar', barCategoryGap: '28%', data: olemas.map((d) => d.value), itemStyle: { color: t.s1 },
         label: { show: true, position: 'right', distance: 4, color: t.fg, fontSize: 11, formatter: (p) => nf(0).format(p.value) } }] }; } });
+  const nupud = [...bar.querySelectorAll('button[data-p]')];
+  const vali = (k) => { if (k === valitud || !PER[k]) return; valitud = k; arvuta(); silte();
+    nupud.forEach((n) => { const on = n.dataset.p === k; n.setAttribute('aria-checked', on); n.tabIndex = on ? 0 : -1; if (on) n.focus(); });
+    charts.regionaalne.forEach((c) => { c.v = null; if (c.inst) joonista(c); }); };
+  nupud.forEach((n, i) => { n.addEventListener('click', () => vali(n.dataset.p));
+    n.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { vali(nupud[(i + (e.key === 'ArrowRight' ? 1 : nupud.length - 1)) % nupud.length].dataset.p); e.preventDefault(); } }); });
   if (current() === 'regionaalne') renderPanel('regionaalne');
 }
 
