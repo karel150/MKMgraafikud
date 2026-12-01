@@ -1,18 +1,18 @@
 {
- "uuendatud": "2026-11-30T09:06:18.186Z",
+ "uuendatud": "2026-12-01T06:11:08.597Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
    "laused": [
-    "Eesti majandus kasvab kiiremini kui teises kvartalis, kuid üldpilt on vastuoluline.",
-    "Sisemajanduse koguprodukt oli kolmandas kvartalis 3,2 % suurem kui aasta varem, teises kvartalis 1,9 %.",
-    "Kõige enam eristub töötuse määr: tööjõu-uuringu järgi oli see kolmandas kvartalis 7,9 %, teises kvartalis aga 6,6 %.",
-    "Registreeritud töötuid oli oktoobri lõpus 11,6 % vähem kui aasta varem, kuid vabu töökohti on kuust kuusse vähem.",
-    "Tööstus ja eksport kasvasid septembris, jaemüük langes oktoobris 0,3 %, hinnad tõusid 4,2 % ja majandususaldus on keskmisest madalam."
+    "Eesti majanduskasv kiirenes, kuid pilt on vastuoluline: sisemajanduse koguprodukt oli kolmandas kvartalis 3,2 % suurem kui aasta varem.",
+    "Tööstustoodang pöördus suvel languselt kasvule ja septembris oli see 3,6 % suurem, kaupade eksport kasvas samas kuus 12,3 %.",
+    "Kõige selgemalt eristub tööturg: tööjõu-uuringu töötuse määr tõusis kolmandas kvartalis 7,9 %-ni, kuigi registreeritud töötuid oli 11,6 % vähem kui aasta varem.",
+    "Jaemüügi maht oli oktoobris 0,3 % väiksem kui aasta varem, tarbijahinnad aga tõusid samal ajal 4,2 %.",
+    "Majandususaldus oli novembris pikaajalisest keskmisest madalam."
    ],
-   "rohk": "majandus kasvab kiiremini kui teises kvartalis",
-   "rasi": "ba991d0d34d6f4ae",
-   "aeg": "2026-11-30"
+   "rohk": "majanduskasv kiirenes",
+   "rasi": "c2480c081ffb7762",
+   "aeg": "2026-12-01"
   },
   "indeksid": {
    "laused": [
@@ -27,25 +27,25 @@
   },
   "vordlus_M": {
    "laused": [
-    "Eesti majanduskasv jääb võrdlusriikide seas tagasihoidlikuks: aastakasv oli 2,2%, tööstustoodangu kasv on viie riigi seas neljandal kohal.",
-    "Tarbijahinnad tõusid 3,6%, mis on viie riigi seas teine kiireim tempo, kõige kiiremini tõusid hinnad Leedus.",
-    "Töötuse määr 8,0% jääb viie riigi seas keskmisele kohale ja ettevõtete uute laenude intress 4,71% on euroala keskmisest kõrgem.",
-    "Võrreldavatest näitajatest on Eestil 4 puhul võrdlusriikide kõrgeim ja 7 puhul madalaim väärtus, kuid kõrgem väärtus ei tähenda alati paremat tulemust."
+    "Eesti on võrdlusriikide seas kasvult keskel, kuid hinnatõus on kiire ja tööstuse kasv aeglane.",
+    "Majanduskasv oli aastaga 2,2%, Rootsist väiksem ja Soomest suurem, kuid tööstustoodang kasvas viie riigi seas vaid neljandana.",
+    "Tarbijahinnad tõusid 3,6%, kiiremini kerkisid need vaid Leedus, ning töötuse määr 8,0% on Soomest madalam, kuid Leedust kõrgem.",
+    "Uute ettevõttelaenude intressimäär oli 4,71%, mis ületab euroala keskmist 3,90%."
    ],
-   "rohk": "majanduskasv jääb võrdlusriikide seas tagasihoidlikuks",
-   "rasi": "97d4eff893e75589",
-   "aeg": "2026-11-30"
+   "rohk": "kasvult keskel",
+   "rasi": "ecf8cb0fad167edb",
+   "aeg": "2026-12-01"
   },
   "vordlus_Q": {
    "laused": [
-    "Eesti on võrdlusriikide seas tööstuses ja laenude hinnas tagapool, tarbijahindade kasvult aga aeglasemate hulgas.",
-    "Töötleva tööstuse toodang kasvas 2,0%, mis on viie riigi seas kõige nõrgem tulemus, ja kogu majanduse kasv 2,2% jääb Rootsist maha.",
-    "Tarbijahinnad tõusid 2,1% ning töötuse määr 7,8% jääb viie riigi võrdluses keskele.",
-    "Ettevõtete uute laenude intressimäär 4,78% on euroala keskmisest 3,82% kõrgem."
+    "Eesti majanduskasv on võrdlusriikide seas keskmine, kuid töötleva tööstuse toodang on kõigist riikidest kõige nõrgem.",
+    "Majandus kasvas aastaga 2,2%, töötleva tööstuse toodang aga vaid 2,0%.",
+    "Tarbijahinnad tõusid 2,1%, aeglasemalt kui kolmes võrdlusriigis neljast, ja töötuse määr 7,8% jäi riikide seas keskele.",
+    "Ettevõtete uute laenude intressimäär oli 4,78%, mis on kõrgem kui euroala keskmine 3,82%."
    ],
-   "rohk": "tööstuses ja laenude hinnas tagapool",
-   "rasi": "85579a89cf62931a",
-   "aeg": "2026-11-30"
+   "rohk": "majanduskasv on võrdlusriikide seas keskmine",
+   "rasi": "419d1e3aa6fe4e70",
+   "aeg": "2026-12-01"
   },
   "vordlus_A": {
    "laused": [
