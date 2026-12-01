@@ -434,6 +434,13 @@
    "nimi": "Tööjõu tootlikkus tegevusalati EL-27 suhtes ajas",
    "kirjeldus": "Tegevusala lisandväärtus hõivatu kohta ostujõu standardis, Eesti protsendina EL-27 tasemest aastate kaupa",
    "miks": "Näitab, millistes tegevusalades Eesti läheneb ELi tootlikkusele ja millistes mitte"
+  },
+  "11b": {
+   "valdkond": "Tööturg ja palgad",
+   "peamine": false,
+   "nimi": "Keskmine brutokuupalk eurodes",
+   "kirjeldus": "Keskmise brutokuupalga tase eurodes kvartalite ja aastate kaupa",
+   "miks": "Näitab palga absoluutset taset ja selle dünaamikat; kasvumäärad on näitajal 11"
   }
  }
 }
