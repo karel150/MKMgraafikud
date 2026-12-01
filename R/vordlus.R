@@ -118,15 +118,15 @@ koosta_vordlus <- function(icu = NULL) {
     }
     for (g in geos) local({
       g <- g; k <- paste0(nimi, "_", g)
+      # PortWatchi ja AMECO päevadel, mil neid ei uuendata (vt pw_uuenda, ameco_uuenda), jääb eelmine
+      # seeria ja ühtegi päringut ei tehta, ka mitte puuduva riigi kontrollpäringut
+      if ((identical(id, "portwatch") && !pw_uuenda()) || (identical(id, "ameco") && !ameco_uuenda())) {
+        if (!is.null(vana[[k]])) tul[[k]] <<- turvaliselt(k, function() vana[[k]], vana[[k]], vahemik)
+        return(invisible())
+      }
       if (is.null(vana[[k]])) {
         olemas <- tryCatch(!is.null(lae()[[g]]), error = function(e) TRUE)
-        if (!olemas) { message(k, ": Eurostatis andmeid pole, jäetakse välja."); return(invisible()) }
-      }
-      # PortWatchi päevadel, mil seda ei uuendata, jääb eelmine seeria (vt pw_uuenda)
-      # Sama AMECO kohta (vt ameco_uuenda)
-      if (((identical(id, "portwatch") && !pw_uuenda()) || (identical(id, "ameco") && !ameco_uuenda())) && !is.null(vana[[k]])) {
-        tul[[k]] <<- turvaliselt(k, function() vana[[k]], vana[[k]], vahemik)
-        return(invisible())
+        if (!olemas) { message(k, ": allikas ei anna selle riigi andmeid, jäetakse välja."); return(invisible()) }
       }
       tul[[k]] <<- turvaliselt(k, function() {
         s <- lae()[[g]]
@@ -145,9 +145,9 @@ koosta_vordlus <- function(icu = NULL) {
   andmestik("elekter_m", "elering", list(), c(-50, 1000), fn = function(geos) elering_kuud()[geos])
 
   # 38–39 Sadamate hinnanguline kaubamaht (tuh t) ja laevakülastused (IMF PortWatch)
-  andmestik("sadam_t_m", "portwatch", list(), c(0, 100000),
+  andmestik("sadam_t_m", "portwatch", list(), c(0, 100000), geos = VORDLUS_RIIGID,
             fn = function(geos) lapply(pw_kuud()[geos], function(x) x$tonnid))
-  andmestik("sadam_laevu_m", "portwatch", list(), c(0, 100000),
+  andmestik("sadam_laevu_m", "portwatch", list(), c(0, 100000), geos = VORDLUS_RIIGID,
             fn = function(geos) lapply(pw_kuud()[geos], function(x) x$laevu))
 
   # 13 Majandususaldus (ESI), SA
