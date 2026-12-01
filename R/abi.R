@@ -1022,7 +1022,7 @@ ameco_seeriad <- local({
 # vähemalt 7 päeva; naitajad.json väli kinnisvara_uuendatud). KINNISVARA_ALATI=1 sunnib uuendama.
 KV_API <- "https://statistika.kataster.ee/api/tehingud/hinnad"
 # Tõsta, kui päringute seadistus muutub: siis uuendatakse kohe, mitte alles järgmisel uuenduspäeval
-KV_VERSIOON <- 2L
+KV_VERSIOON <- 3L
 KV_ALGUS <- 2015L
 # Piirkonnad: nimi -> päringu parameetrid (piirkondId 1 = Eesti, 2 = Eesti ilma Tallinnata)
 KV_PIIRKONNAD <- list(
@@ -1094,12 +1094,20 @@ kinnisvara_andmed <- function() {
     }))
     # Maakonnad: viimased neli lõppenud kvartalit ühe vahemikuna (eraldi veakäsitlus, et maakondade
     # tõrge ei rikuks põhiridu)
+    # Maakonnad kolme perioodiga: viimane lõppenud kuu (M), kvartal (Q) ja viimased 12 kuud (A).
+    # Põhiväljad (periood, read) on 12 kuu kohta, et kaart 59 ja vanem leht töötaks edasi.
     out$maakonnad <- tryCatch({
       vq <- utils::tail(kv_perioodid("Q"), 4)
-      p12 <- paste0(substr(vq[1], 1, 6), "-", substr(vq[4], 8, 13))
-      mk <- kv_paring(p12, list(mkKood = paste(names(KV_MAAKONNAD), collapse = ","), ovKood = "", piirkondId = "0"), vahemik = TRUE)
-      mk$nimi <- unname(KV_MAAKONNAD[mk$geo])
-      list(periood = p12, read = mk[!is.na(mk$nimi), c("nimi", "arv", "med")])
+      eelm <- seq(as.Date(format(Sys.Date(), "%Y-%m-01")), by = "-1 month", length.out = 2)[2]
+      pm <- paste0(format(eelm, "%Y%m"), "-", format(eelm, "%Y%m"))
+      vahemikud <- list(M = pm, Q = vq[4], A = paste0(substr(vq[1], 1, 6), "-", substr(vq[4], 8, 13)))
+      mkk <- list(mkKood = paste(names(KV_MAAKONNAD), collapse = ","), ovKood = "", piirkondId = "0")
+      osad <- lapply(vahemikud, function(p) {
+        mk <- kv_paring(p, mkk, vahemik = TRUE)
+        mk$nimi <- unname(KV_MAAKONNAD[mk$geo])
+        list(periood = p, read = mk[!is.na(mk$nimi), c("nimi", "arv", "med")])
+      })
+      c(osad$A, list(perioodid = osad))
     }, error = function(e) e)
     message("Kinnisvara ", utils::tail(out$eesti$Q$per, 1), ": Eesti mediaan ", utils::tail(out$eesti$Q$med, 1),
             " €/m², Tallinn ", utils::tail(out$tallinn$Q$med, 1), " €/m², tehinguid ", utils::tail(out$eesti$Q$arv, 1))
