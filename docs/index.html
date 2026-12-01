@@ -686,6 +686,16 @@ function koostaGrupid(D, META) {
   const medAL = S('mediaan_a').values.length ? S('mediaan_a') : koonda(med, aKey, 4, mean);
   const medA = muutus(medAL, 1);
   const ametlikA = S('palk_a_lvl').values.length > 0;
+  // Reaalpalga kasv: nominaalpalga aastakasv miinus sama perioodi inflatsioon (kvartal: kuude
+  // aastamuutuste keskmine; aasta: ametlik aasta keskmine THI muutus)
+  const thiKv = koonda(S('thi_m'), kvKey, 3, (v) => r1(mean(v)));
+  const thiA = S('thi_a').values.length ? S('thi_a') : koonda(S('thi_m'), aKey, 12, (v) => r1(mean(v)));
+  const reaal = (pal, hin) => { const per = pal.periods.filter((p) => hin.periods.includes(p));
+    return { periods: per, values: per.map((p) => r1(pal.values[pal.periods.indexOf(p)] - hin.values[hin.periods.indexOf(p)]) + 0), hin }; };
+  const reaalQ = reaal(alates(palkY, ALGUS), thiKv), reaalA = reaal(palkA, thiA);
+  const reaalPais = (r, pal, perS) => { const p = r.periods.at(-1); if (!p) return {};
+    const v = r.values.at(-1), pv = pal.values[pal.periods.indexOf(p)], hv = r.hin.values[r.hin.periods.indexOf(p)];
+    return pais(sgn(v), '%', perS(p), `palk ${sgn(pv)} %, hinnad ${sgn(hv)} %`); };
   // ---- 10: elekter --------------------------------------------------------------
   const el_ = S('elekter_h'); const elH = { periods: el_.periods, values: el_.values.map((v) => r2(v * 100)) };
   const elA = koonda(elH, aKey, 2, (v) => r2(mean(v)));
@@ -942,6 +952,11 @@ function koostaGrupid(D, META) {
       F: { Q: xy(alates(palkL, ALGUS), { ...pais(f0(lp.v), '€', `${silt(lp.p || '')} kv`, sgn(ly.v) + ' % aastaga'), note: 'Kvartali keskmine. Palk kõigub kvartaliti hooajaliselt (nt preemiate ja lisatasude tõttu), seepärast võrreldakse muutust aasta varasema sama kvartaliga.' }),
            A: xy(palkAL, { ...pais(f0(palkAL.values.at(-1)), '€', `${palkAL.periods.at(-1)}`, sgn(palkA.values.at(-1)) + ' % aastaga'), src: ametlikA ? 'Statistikaamet PA101' : undefined, url: ametlikA ? SA('PA101') : undefined, note: ametlikA ? '' : 'Aasta keskmine arvutatud kvartalitest.' }) },
       src: 'Statistikaamet PA115', url: SA('PA115'), note: 'Keskmine brutokuupalk jooksevhindades (täistööajale taandatud). Muutus aastaga on näitajal 11.' },
+    { nr: '11c', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'custom',
+      F: { Q: xy(reaalQ, { ...reaalPais(reaalQ, palkY, (p) => `${silt(p)} kv`), note: 'Kvartali inflatsioon on kuude aastamuutuste keskmine.' }),
+           A: xy(reaalA, { ...reaalPais(reaalA, palkA, (p) => p), note: 'Aasta inflatsioon on tarbijahinnaindeksi aasta keskmine muutus.' }) },
+      src: 'Statistikaamet PA115, IA021, IA001', url: SA('PA115'),
+      note: 'Keskmise brutokuupalga aastakasv miinus sama perioodi tarbijahinnaindeksi aastamuutus (protsendipunktides). Positiivne väärtus tähendab, et palk kasvas kiiremini kui hinnad.' },
     { nr: '12', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'custom',
       F: { Q: xy(medQ, pais(f0(lm.v), '€', `mediaanpalk, ${silt(lm.p || '')} kv`, sgn(medQ.values.at(-1)) + ' % aastaga')),
            A: xy(medA, { ...pais(f0(medAL.values.at(-1)), '€', `mediaanpalk, ${medAL.periods.at(-1)}`, sgn(medA.values.at(-1)) + ' % aastaga'), src: ametlikA ? 'Statistikaamet PA101' : undefined, url: ametlikA ? SA('PA101') : undefined, note: ametlikA ? '' : 'Aasta väärtus on kvartalimediaanide keskmine.' }) },

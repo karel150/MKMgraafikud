@@ -441,6 +441,13 @@
    "nimi": "Keskmine brutokuupalk eurodes",
    "kirjeldus": "Keskmise brutokuupalga tase eurodes kvartalite ja aastate kaupa",
    "miks": "Näitab palga absoluutset taset ja selle dünaamikat; kasvumäärad on näitajal 11"
+  },
+  "11c": {
+   "valdkond": "Tööturg ja palgad",
+   "peamine": false,
+   "nimi": "Reaalpalga kasv",
+   "kirjeldus": "Keskmise brutokuupalga aastakasv, millest on lahutatud sama perioodi tarbijahindade aastamuutus",
+   "miks": "Näitab, kas palga ostujõud kasvab: positiivne väärtus tähendab, et palk tõuseb kiiremini kui hinnad"
   }
  }
 }
