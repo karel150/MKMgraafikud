@@ -71,6 +71,19 @@ Rootsi lisamiseks on vaja ENTSO-E läbipaistvusplatvormi API-võtit.
   failis pole (nt nädalavahetusel), näidatakse viimast päeva koos kuupäevaga.
 * Nord Pooli enda andmeportaalist andmeid ei võeta: avalik edasilevitamine vajab tasulist litsentsi.
 
+## Korteriomandite tehingud (näitajad 57–59)
+
+Maa- ja Ruumiameti tehingute andmebaasi hinnastatistika JSON-liides
+`https://statistika.kataster.ee/api/tehingud/hinnad` (sama, mida kasutab leht statistika.kataster.ee/kinnisvara),
+`statistikaLiik=korteriomand`, ilma kärpimiseta. Igast vastusest võetakse rida `KOKKU`: tehingute arv, koguväärtus ja
+mediaanhind €/m² (`yhikuHindMed`). Kvartalid ja aastad alates 2015, kuni 12 perioodi ühes päringus
+(`perioodid=AAAAKK-AAAAKK,...`; perioodina lubab liides ainult kuud, kvartalit või aastat). Piirkonnad on muutujas
+`KV_PIIRKONNAD`: Eesti (`piirkondId=1`), Eesti ilma Tallinnata (2), Tallinn (ov 0784), Tartu linn (ov 0793).
+Maakondade võrdlus on viimase nelja lõppenud kvartali kohta ühe vahemikuna (ilma `perioodid`-parameetrita).
+Aadress pannakse kokku ise, sest liides ei tunnista komasid kujul `%2C`. Päritakse kord nädalas
+(`naitajad.json` väli `kinnisvara_uuendatud`, `KINNISVARA_ALATI=1` sunnib). Andmed on informatiivsed, mitte
+ametlik statistika. Avalehe ülemises reas on Eesti mediaanhind (Korter).
+
 ## Puidu ja puittoodete ekspordi kilohind (näitaja 55)
 
 Eurostati Comext `DS-045409`, eksport (`flow=2`) kõikidesse riikidesse, näitajad `VALUE_IN_EUROS` ja
