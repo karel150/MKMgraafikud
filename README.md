@@ -71,6 +71,24 @@ Rootsi lisamiseks on vaja ENTSO-E läbipaistvusplatvormi API-võtit.
   failis pole (nt nädalavahetusel), näidatakse viimast päeva koos kuupäevaga.
 * Nord Pooli enda andmeportaalist andmeid ei võeta: avalik edasilevitamine vajab tasulist litsentsi.
 
+## Regionaalne statistika (vahekaart)
+
+Vahekaardil „Regionaalne statistika“ on Eesti maakondade kaart (ECharts `MapChart`, kooste failis
+`tools/echarts-kooste.mjs`) ja selle kõrval järjestatud tulbad. Praegu näitab see korteriomandite mediaanhinda
+€/m² maakondade kaupa viimase 12 kuu kohta (`naitajad.json` väli `kinnisvara_maakonnad`).
+
+Maakondade piirid on staatiline fail `docs/data/maakonnad.geojson` (robot seda ei kirjuta). Allikas on
+Maa- ja Ruumiameti haldusjaotuse kiht `https://geoportaal.maaamet.ee/docs/haldus_asustus/maakond_shp.zip`,
+lihtsustatud nii:
+
+```bash
+npx mapshaper@0.6 -i maakond.shp encoding=utf8 -filter-islands min-area=3km2 -simplify 0.4% keep-shapes \
+    -proj wgs84 -filter-fields MKOOD,MNIMI -o format=geojson precision=0.001 maakonnad.geojson
+```
+
+Seejärel on omadused asendatud väljadega `kood` (MKOOD) ja `nimi` (maakonna nimi ilma sõnata „maakond“),
+sest lähtefaili nimedes on täpitähed vales kodeeringus. Fail laaditakse alles vahekaardi avamisel.
+
 ## Korteriomandite tehingud (näitajad 57–59)
 
 Maa- ja Ruumiameti tehingute andmebaasi hinnastatistika JSON-liides

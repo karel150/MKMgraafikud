@@ -209,6 +209,12 @@ footer a { color: var(--muted); }
 .mp-meth summary { cursor: pointer; font-weight: 600; color: var(--fg); }
 .mp-meth p { max-width: 80ch; }
 
+.reg-kaart { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px 24px; padding: 16px 20px 18px; }
+.reg-kaart .reg-map { width: 100%; aspect-ratio: 3 / 2; align-self: center; }
+.reg-chips, .reg-note { padding-left: 0; }
+.card .reg-note { padding: 0 20px 12px; }
+.reg-kaart .reg-tulbad { height: 460px; }
+@media (max-width: 860px) { .reg-kaart { grid-template-columns: 1fr; } .reg-kaart .reg-tulbad { height: 420px; } }
 .kokkuvote { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--s1); border-radius: 8px; padding: 16px 20px; }
 .kokkuvote h2 { font-family: var(--f-display); font-size: 18px; margin: 0 0 8px; }
 .kokkuvote p { margin: 0; line-height: 1.6; max-width: 95ch; }
@@ -368,6 +374,7 @@ footer a { color: var(--muted); }
       <button class="tab" role="tab" id="tab-majandus" aria-controls="p-majandus" aria-selected="false" data-key="majandus"><span class="tname">Majanduse graafikud</span></button>
       <button class="tab" role="tab" id="tab-taie" aria-controls="p-taie" aria-selected="false" data-key="taie"><span class="tname">TAIE mõõdikud</span></button>
       <button class="tab" role="tab" id="tab-indeksid" aria-controls="p-indeksid" aria-selected="false" data-key="indeksid"><span class="tname">Eesti indeksites</span></button>
+      <button class="tab" role="tab" id="tab-regionaalne" aria-controls="p-regionaalne" aria-selected="false" data-key="regionaalne"><span class="tname">Regionaalne statistika</span></button>
       <button class="tab" role="tab" id="tab-vordlus" aria-controls="p-vordlus" aria-selected="false" data-key="vordlus"><span class="tname">Rahvusvaheline võrdlus</span></button>
       <button class="tab" role="tab" id="tab-prognoosid" aria-controls="p-prognoosid" aria-selected="false" data-key="prognoosid"><span class="tname">Prognoosid</span></button>
       <button class="tab" role="tab" id="tab-ulevaated" aria-controls="p-ulevaated" aria-selected="false" data-key="ulevaated"><span class="tname">Teiste ülevaated</span></button>
@@ -424,6 +431,8 @@ footer a { color: var(--muted); }
     <section class="panel" id="p-prognoosid" role="tabpanel" aria-labelledby="tab-prognoosid" hidden></section>
 
     <section class="panel" id="p-indeksid" role="tabpanel" aria-labelledby="tab-indeksid" hidden></section>
+
+    <section class="panel" id="p-regionaalne" role="tabpanel" aria-labelledby="tab-regionaalne" hidden></section>
 
     <section class="panel" id="p-vordlus" role="tabpanel" aria-labelledby="tab-vordlus" hidden></section>
 
@@ -1102,7 +1111,7 @@ function T() {
 function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const charts = { ulevaade: [], majandus: [], indeksid: [], vordlus: [], taie: [], prognoosid: [] };
+const charts = { ulevaade: [], majandus: [], indeksid: [], vordlus: [], taie: [], prognoosid: [], regionaalne: [] };
 
 // ---- Majandusprognooside võrdlus (docs/data/prognoosid.json) ----------------
 // Asutuste viimased prognoosid. Arvud on käsitsi failis andmed/prognoosid.csv,
@@ -1112,6 +1121,66 @@ function prgKuupaev(s) {
   const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(s || '');
   if (!m) return s || '';
   return (m[3] ? `${Number(m[3])}. ` : '') + `${KUUD[Number(m[2]) - 1]} ${m[1]}`;
+}
+
+// ===================== Regionaalne statistika =====================
+// Maakondade piirid (Maa- ja Ruumiamet, lihtsustatud) laaditakse alles selle vahekaardi avamisel
+let NAIT = null, maakondadeKaart = null;
+const segaVarv = (a, b, p) => { const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+  const x = h(a), y = h(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * p).toString(16).padStart(2, '0')).join(''); };
+async function buildRegionaalne() {
+  const root = document.getElementById('p-regionaalne');
+  tyhjenda('regionaalne');
+  root.innerHTML = '';
+  const sisse = el('section', 'kokkuvote');
+  sisse.innerHTML = '<h2>Regionaalne statistika</h2><p>Näitajad maakondade kaupa. Maakonna kohal näeb täpset väärtust; tulpdiagramm kõrval järjestab maakonnad.</p>';
+  root.append(sisse);
+  const m = NAIT && NAIT.kinnisvara_maakonnad;
+  const read = m && Array.isArray(m.read) ? m.read : [];
+  if (!read.length) { root.append(el('p', 'tyhi', 'Maakondade andmeid ei õnnestunud laadida.')); return; }
+  try { if (!maakondadeKaart) { maakondadeKaart = await laeJson('data/maakonnad.geojson'); echarts.registerMap('eesti', maakondadeKaart); } }
+  catch (e) { console.error(e); root.append(el('p', 'tyhi', 'Maakondade kaarti ei õnnestunud laadida.')); return; }
+  const kuu = (k) => silt(k.slice(0, 4) + 'M' + k.slice(4, 6));
+  const per = `${kuu(m.periood.slice(0, 6))}–${kuu(m.periood.slice(7, 13))}`;
+  const andmed = read.map((r) => ({ name: r.nimi, value: r.med == null ? null : Math.round(r.med), arv: r.arv }));
+  const olemas = andmed.filter((d) => d.value != null).sort((a, b) => b.value - a.value);
+  const kaart = el('article', 'card');
+  const head = el('div', 'card-head');
+  head.append(el('div', 'card-title', '<h3>Korteri ruutmeetri hind maakondades</h3>'));
+  head.append(el('div', 'chips reg-chips', `<span class="chip">mediaanhind, eurot ruutmeetri kohta</span><span class="chip">${esc(per)}</span>`));
+  kaart.append(head);
+  const sisu = el('div', 'reg-kaart');
+  const kaartDom = el('div', 'reg-map'), tulbadDom = el('div', 'reg-tulbad');
+  kaartDom.setAttribute('role', 'img');
+  kaartDom.setAttribute('aria-label', 'Eesti kaart: korteri mediaanhind maakonniti. ' + olemas.map((d) => `${d.name} ${d.value} €/m²`).join(', ') + '.');
+  tulbadDom.setAttribute('aria-hidden', 'true');
+  sisu.append(kaartDom, tulbadDom);
+  kaart.append(sisu);
+  kaart.append(el('p', 'note reg-note', `Maa- ja Ruumiameti tehingute andmebaasi päringuandmed on informatiivsed ega ole ametlik statistika. Maakonda ei näidata (hall), kui tehinguid oli alla viie. Mediaan sõltub ka sellest, milliseid kortereid perioodil müüakse. Piirid: Maa- ja Ruumiamet, lihtsustatud.`));
+  kaart.append(el('div', 'card-foot', '<span>Allikas: <a href="https://statistika.kataster.ee/kinnisvara/" target="_blank" rel="noopener">Maa- ja Ruumiamet, tehingute andmebaas</a></span>'));
+  root.append(kaart);
+  const vf = (v) => (v == null ? 'andmed puuduvad' : nf(0).format(v) + ' €/m²');
+  const min = olemas.length ? olemas.at(-1).value : 0, max = olemas.length ? olemas[0].value : 1;
+  charts.regionaalne.push({ dom: kaartDom, inst: null, opt: () => { const t = T();
+    return { animation: false, textStyle: { fontFamily: t.font },
+      tooltip: { trigger: 'item', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
+        formatter: (p) => `<b>${esc(p.name)} maakond</b><br>${vf(p.value == null || isNaN(p.value) ? null : p.value)}${p.data && p.data.arv != null ? `<br>${nf(0).format(p.data.arv)} tehingut` : ''}` },
+      visualMap: { type: 'continuous', min, max, left: 0, top: 0, itemHeight: 70, itemWidth: 9, show: kaartDom.clientWidth > 520, // kitsal ekraanil näitavad väärtusi tulbad
+        calculable: false, text: [nf(0).format(max) + ' €/m²', nf(0).format(min)],
+        textStyle: { color: t.muted, fontSize: 11 }, inRange: { color: [segaVarv(t.surface, t.s1, 0.12), t.s1] }, outOfRange: { color: t.grid } },
+      series: [{ type: 'map', map: 'eesti', nameProperty: 'nimi', roam: false, aspectScale: 0.55, layoutCenter: ['51%', '52%'], layoutSize: '138%',
+        itemStyle: { borderColor: t.surface, borderWidth: 1, areaColor: t.grid },
+        emphasis: { label: { show: true, color: t.fg, fontWeight: 600 }, itemStyle: { areaColor: t.s2 } },
+        select: { disabled: true }, label: { show: false }, data: andmed }] }; } });
+  charts.regionaalne.push({ dom: tulbadDom, inst: null, opt: () => { const t = T();
+    return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 8, right: 48, top: 6, bottom: 6, containLabel: true },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,140,160,.12)' } }, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
+        formatter: (ps) => { const d = olemas[ps[0].dataIndex]; return `<b>${esc(d.name)} maakond</b><br>${vf(d.value)}<br>${nf(0).format(d.arv)} tehingut`; } },
+      xAxis: { type: 'value', min: 0, splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, formatter: (v) => nf(0).format(v) } },
+      yAxis: { type: 'category', inverse: true, data: olemas.map((d) => d.name), axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 12 } },
+      series: [{ type: 'bar', barCategoryGap: '28%', data: olemas.map((d) => d.value), itemStyle: { color: t.s1 },
+        label: { show: true, position: 'right', distance: 4, color: t.fg, fontSize: 11, formatter: (p) => nf(0).format(p.value) } }] }; } });
+  if (current() === 'regionaalne') renderPanel('regionaalne');
 }
 
 function buildPrognoosid() {
@@ -2779,6 +2848,7 @@ ANDMED.catch(() => {}); // viga käsitletakse kaivita() sees
 async function kaivita() {
   try {
     const [nait, mp, ix, meta, vrd, ulv, kv, seis, ait, uus, taie, prg] = await ANDMED;
+    NAIT = nait;
     ULEVAATED = ulv ? ulv.ulevaated : null;
     AITEKSTID = ait;
     UUENDUSED = uus;
@@ -2804,9 +2874,10 @@ async function kaivita() {
   EHITA.indeksid = buildIndexes;
   EHITA.taie = buildTaie;
   EHITA.prognoosid = buildPrognoosid;
+  EHITA.regionaalne = buildRegionaalne;
   EHITA.ulevaated = () => buildUlevaated(ULEVAATED);
   mpInitControls();
-  show(['ulevaade', 'majandusplaan', 'majandus', 'taie', 'indeksid', 'vordlus', 'prognoosid', 'ulevaated'].includes(start) ? start : 'ulevaade');
+  show(['ulevaade', 'majandusplaan', 'majandus', 'taie', 'indeksid', 'regionaalne', 'vordlus', 'prognoosid', 'ulevaated'].includes(start) ? start : 'ulevaade');
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(kaivita); else kaivita();
 
