@@ -351,6 +351,34 @@
    "kirjeldus": "Teadus- ja arendustegevusega hõivatud teadlaste ja inseneride arv kõigis sektorites, taandatuna täistööajale (osalise koormusega töötajad arvestatakse koormuse järgi)",
    "miks": "Näitab teadus- ja arendustegevuse inimressurssi; teadmistepõhise majanduse kasvuvõime eeldus"
   },
+  "60": {
+   "valdkond": "Teadmised ja tehnoloogia",
+   "peamine": false,
+   "nimi": "Erasektori T&A töötajad",
+   "kirjeldus": "Teadus- ja arendustegevusega hõivatud töötajad ettevõtlussektoris ja kasumitaotluseta erasektoris kokku, täistööaja ekvivalendis ja isikute arvuna",
+   "miks": "Näitab, kui palju inimesi tegeleb teadus- ja arendustööga väljaspool avalikku sektorit ja kõrgharidust"
+  },
+  "61": {
+   "valdkond": "Teadmised ja tehnoloogia",
+   "peamine": false,
+   "nimi": "Erasektori T&A kulutused",
+   "kirjeldus": "Ettevõtlussektori ja kasumitaotluseta erasektori sisesed teadus- ja arendustegevuse kulutused ning ettevõtlussektori välised (teistelt tellitud) T&A kulutused, mln eurot",
+   "miks": "Näitab erasektori enda panust teadus- ja arendustegevusse eurodes"
+  },
+  "62": {
+   "valdkond": "Teadmised ja tehnoloogia",
+   "peamine": false,
+   "nimi": "Erasektori T&A töötajate ja kulutuste muutus",
+   "kirjeldus": "Erasektori T&A töötajate (täistööaja ekvivalent) ning sisemiste ja väliste kulutuste muutus eelmise aastaga võrreldes, %",
+   "miks": "Näitab, kas erasektori teadus- ja arendustegevus laieneb või kahaneb"
+  },
+  "63": {
+   "valdkond": "Teadmised ja tehnoloogia",
+   "peamine": false,
+   "nimi": "Erasektori T&A kulutused suhtena SKP-sse",
+   "kirjeldus": "Ettevõtlussektori ja kasumitaotluseta erasektori sisesed teadus- ja arendustegevuse kulutused protsendina SKP-st",
+   "miks": "Võimaldab hinnata erasektori T&A mahtu majanduse suuruse suhtes; TAIE arengukava eesmärgid on seatud T&A kulutuste osatähtsusele SKP-s"
+  },
   "47": {
    "valdkond": "Majanduskasv, tootmine ja tarbimine",
    "peamine": false,

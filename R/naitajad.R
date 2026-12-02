@@ -313,6 +313,44 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
     seeria(d$Vaatlusperiood, d$value, alates = 2010)
   }, c(500, 50000))
 
+  # ---- Erasektori T&A: ettevõtlussektor (BES) + kasumitaotluseta erasektor (PNP) ----
+  # TD01 töötajad (isikud ja täistööaja ekvivalent), TD050 sisesed kulutused (tuhat €),
+  # TD052 SKP jooksevhindades (mln €, sama, mida Statistikaamet kasutab T&A osatähtsuse jaoks).
+  # Väliseid kulutusi avaldatakse ainult ettevõtlussektori kohta: TD024 (EMTAK 2008, 2007–)
+  # ja TD0240 (EMTAK 2025); viimastel aastatel on need tabelites tühjad.
+  ERA <- c("BES", "PNP")
+  # summa üle sektorite; aasta jääb alles ainult siis, kui mõlemal sektoril on väärtus
+  era_summa <- function(d) {
+    d <- d[!is.na(d$value), ]
+    n <- tapply(d$value, d$Vaatlusperiood, length)
+    s <- tapply(d$value, d$Vaatlusperiood, sum)
+    s <- s[n == length(ERA)]
+    data.frame(per = names(s), value = as.numeric(s), stringsAsFactors = FALSE)
+  }
+  ta_era_t <- mitu(function() px_paring("TD01", valik(NAITAJA, c("EMPLOYEES", "EMPLOYEES_FTE")),
+    valik("Institutsionaalne sektor", ERA), valik("Ametikoha liik", "_T"), valik("Sugu", "_T"), valik("Vaatlusperiood", "*")))
+  ta_era_k <- mitu(function() px_paring("TD050", valik(NAITAJA, "EXP"),
+    valik("Institutsionaalne sektor", ERA), valik("Kulu liik", "_T"), valik("Vaatlusperiood", "*")))
+  lisa("ta_era_isikud_a", function() { d <- era_summa(ta_era_t()[ta_era_t()[[NAITAJA]] == "EMPLOYEES", ]); seeria(d$per, d$value, alates = 2007) }, c(500, 1e5))
+  lisa("ta_era_tae_a", function() { d <- era_summa(ta_era_t()[ta_era_t()[[NAITAJA]] == "EMPLOYEES_FTE", ]); seeria(d$per, round(d$value), alates = 2007) }, c(300, 1e5))
+  lisa("ta_era_sise_a", function() { d <- era_summa(ta_era_k()); seeria(d$per, round(d$value / 1000, 1), alates = 2007) }, c(10, 1e5))
+  lisa("ta_era_valis_a", function() {
+    a <- px_paring("TD024", valik(NAITAJA, "RDEX"), valik("Institutsionaalne sektor", "BES"),
+                   valik("Tegevusala", "_T"), valik("Vaatlusperiood", "*"))
+    # EMTAK 2025 tabel (alates 2025); selle rike ei takista vana tabeli kasutamist
+    b <- tryCatch(px_paring("TD0240", valik(NAITAJA, "RDEX"), valik("Institutsionaalne sektor", "BES"),
+                            valik("Tegevusala", "TOTAL"), valik("Vaatlusperiood", "*")),
+                  error = function(e) { message("TD0240: ", conditionMessage(e)); NULL })
+    d <- rbind(a[, c("Vaatlusperiood", "value")], if (!is.null(b)) b[!b$Vaatlusperiood %in% a$Vaatlusperiood, c("Vaatlusperiood", "value")])
+    seeria(d$Vaatlusperiood, round(d$value / 1000, 1), alates = 2007)
+  }, c(0, 1e5))
+  lisa("ta_era_skp_a", function() {
+    k <- era_summa(ta_era_k())
+    g <- px_paring("TD052", valik(NAITAJA, "GDP"), valik("Vaatlusperiood", "*"))
+    m <- merge(k, g[!is.na(g$value), c("Vaatlusperiood", "value")], by.x = "per", by.y = "Vaatlusperiood")
+    seeria(m$per, round(m$value.x / 1000 / m$value.y * 100, 2), alates = 2007)
+  }, c(0, 10))
+
   # ---- Eurostat -------------------------------------------------------------
   lisa("fdi_q", function() eurostat_seeria("bop_iip6_q", list(
     geo = "EE", currency = "MIO_EUR", bop_item = "FA__D__F", sector10 = "S1", sectpart = "S1",

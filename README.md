@@ -128,6 +128,20 @@ Kaart 54b jagab Eesti netoimpordi kategooriatesse (`AUTOMATISEERIMINE_GRUPID`, k
 protsendina sama aasta SKP-st (kvartalite summa, `namq_10_gdp` jooksevhindades). Kõik viis riiki päritakse
 Comextist ühe päringuga. EL-27 koondit ei näidata, sest selle `WORLD` hõlmab liidusisest kaubavahetust.
 
+## Erasektori teadus- ja arendustegevus (näitajad 60–63)
+
+Erasektor = ettevõtlussektor (BES) + kasumitaotluseta erasektor (PNP); sektorite väärtused
+liidetakse ja aasta jääb alles ainult siis, kui mõlemal on väärtus. Kõik Statistikaametist, alates 2007.
+
+* **60, töötajad**: `TD01`, kõik T&A töötajad (`Ametikoha liik = _T`), täistööaja ekvivalent
+  (`ta_era_tae_a`) ja isikute arv (`ta_era_isikud_a`).
+* **61, kulutused**: sisesed kulutused `TD050` (`ta_era_sise_a`, mln €). Välised kulutused
+  (`ta_era_valis_a`) avaldatakse ainult ettevõtlussektori kohta: `TD024` (EMTAK 2008) ja alates 2025
+  `TD0240` (EMTAK 2025). 2026. aasta lõpu seisuga on need olemas kuni 2021. aastani, hilisemad on tühjad (`..`).
+* **62, muutus**: leht arvutab eelmise kolme seeria aastamuutuse.
+* **63, osatähtsus SKP-s**: sisesed kulutused / `TD052` SKP jooksevhindades (sama SKP, mida
+  Statistikaamet kasutab T&A osatähtsuse jaoks), `ta_era_skp_a`.
+
 ## Tööjõu tootlikkus tegevusalati EL-27 suhtes (näitajad 56, 56b)
 
 Lisandväärtus (`nama_10_a10`, `B1G`) jagatud hõivatute arvuga siseriikliku mõiste järgi
