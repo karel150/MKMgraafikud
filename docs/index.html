@@ -1197,7 +1197,7 @@ async function buildRegionaalne() {
   kaart.append(el('div', 'card-foot', '<span>Allikas: <a href="https://statistika.kataster.ee/kinnisvara/" target="_blank" rel="noopener">Maa- ja Ruumiamet, tehingute andmebaas</a></span>'));
   root.append(kaart);
   const vf = (v) => (v == null ? 'andmed puuduvad' : nf(0).format(v) + ' €/m²');
-  charts.regionaalne.push({ dom: kaartDom, inst: null, opt: () => { const t = T();
+  charts.regionaalne.push({ dom: kaartDom, inst: null, opt: () => { const t = T(), lai = kaartDom.clientWidth > 520;
     return { animation: false, textStyle: { fontFamily: t.font },
       tooltip: { trigger: 'item', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
         formatter: (p) => `<b>${esc(p.name)} maakond</b><br>${vf(p.value == null || isNaN(p.value) ? null : p.value)}${p.data && p.data.arv != null ? `<br>${nf(0).format(p.data.arv)} tehingut` : ''}` },
@@ -1206,8 +1206,12 @@ async function buildRegionaalne() {
         textStyle: { color: t.muted, fontSize: 11 }, inRange: { color: [segaVarv(t.surface, t.s1, 0.12), t.s1] }, outOfRange: { color: t.grid } },
       series: [{ type: 'map', map: 'eesti', nameProperty: 'nimi', roam: false, aspectScale: 0.55, layoutCenter: ['51%', '52%'], layoutSize: '138%',
         itemStyle: { borderColor: t.surface, borderWidth: 1, areaColor: t.grid },
-        emphasis: { label: { show: true, color: t.fg, fontWeight: 600 }, itemStyle: { areaColor: t.s2 } },
-        select: { disabled: true }, label: { show: false }, data: andmed }] }; } });
+        emphasis: { label: { color: '#fff' }, itemStyle: { areaColor: t.s2 } },
+        select: { disabled: true }, labelLayout: { hideOverlap: true },
+        // Hind iga maakonna peal; laial kaardil ka nimi. Tumedal (kallimal) alal valge tekst.
+        label: { show: true, lineHeight: 14, formatter: (p) => (p.value == null || isNaN(p.value) ? '' : (lai ? `{n|${p.name}}\n` : '') + `{v|${nf(0).format(p.value)}}`),
+          rich: { n: { fontSize: 10, lineHeight: 13 }, v: { fontSize: lai ? 12 : 11, fontWeight: 700, lineHeight: 15 } } },
+        data: andmed.map((d) => ({ ...d, label: { color: d.value != null && max > min && (d.value - min) / (max - min) > 0.7 ? '#fff' : t.fg } })) }] }; } });
   charts.regionaalne.push({ dom: tulbadDom, inst: null, opt: () => { const t = T();
     return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 8, right: 48, top: 6, bottom: 6, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,140,160,.12)' } }, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
