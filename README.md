@@ -18,7 +18,7 @@ andmed/indeksid*.csv     ──┘   (GitHub Actions,                  (GitHub P
                                 tööpäeviti 8.05)                  MKM-i server)
 ```
 
-* **R** laadib andmed ja arvutab majandusplaaniindeksi (sinu metoodika, failid `R/majandusplaaniindeks_sca.R` ja `R/esi_eesti.R`).
+* **R** laadib andmed ja arvutab majandusplaaniindeksi (sinu metoodika, fail `R/majandusplaaniindeks_sca.R`). Majandususaldus (ESI) ja tootmisvõimsuse rakendatus tulevad otse Eurostatist (`ei_bssi_m_r2`, `ei_bsin_q_r2`, sesoonselt korrigeeritud); Statistikaameti baromeetritest hinnangut enam ei arvutata.
 * **Leht** loeb JSON-failid. Kvartali- ja aastavaated, aastamuutused ja z-skoorid arvutab leht ise.
 * **Eurostati päringud** tehakse kuni kolme katsega ja iga andmestik laaditakse käivituse jooksul üks kord (`get_eurostat`, `eurostat_plaan` failis `R/abi.R`).
 * **Andmefail kirjutatakse ainult siis, kui andmed muutusid.** Päeval, mil midagi uut ei avaldatud, commit'i ei teki. Viimase kontrolli aeg on failis `docs/data/seis.json`, mis avaldatakse koos lehega, kuid ei lähe repo ajalukku (`.gitignore`).
@@ -32,7 +32,6 @@ andmed/indeksid*.csv     ──┘   (GitHub Actions,                  (GitHub P
 | `R/uuenda.R` | Peaskript. Käivitab kõik ja kirjutab `docs/data/*.json`. |
 | `R/naitajad.R` | 15 majandusnäitaja päringud (Statistikaamet PXWeb, Eurostat). |
 | `R/majandusplaaniindeks_sca.R` | Majandusplaaniindeksi arvutus. Sinu skript, ainus muudatus on lõpus: Exceli, RDS-i ja jooniste asemel kirjutatakse JSON. |
-| `R/esi_eesti.R` | Majandususalduse indikaator EK metoodikaga (muutmata). |
 | `R/vordlus.R` | Rahvusvahelise võrdluse andmed Eurostatist (`docs/data/vordlus.json`). Riike saab muuta muutujas `VORDLUS_RIIGID`. |
 | `R/indeksid.R` | Teeb edetabelite CSV-failidest JSON-i. |
 | `R/abi.R` | Ühised abifunktsioonid: päringud, kontrollid, JSON-i kirjutamine. |

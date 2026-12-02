@@ -10,7 +10,7 @@
 
 NAITAJA <- "Näitaja"
 
-koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
+koosta_naitajad <- function() {
   vana <- loe_json("naitajad.json")$seeriad
   tul  <- list()
   lisa <- function(nimi, f, vahemik = c(-Inf, Inf)) {
@@ -155,19 +155,8 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
   lisa("tootlev_m_lvl", function() { d <- to(); d <- d[d[[NAITAJA]] == "PROD", ]; seeria(d$Vaatlusperiood, d$value) }, c(1, 1000))
 
   # ---- Töötleva tööstuse tootmisvõimsuse rakendatus, % ---------------------------
-  # voimsus_q: Eurostat (teibs070). voimsus_q_stat: kvartalid, mida Eurostatis veel
-  # pole, Statistikaameti tööstusbaromeetrist (BAR03). Leht liidab need üheks reaks.
-  lisa("voimsus_q", function() {
-    s <- voimsus_eurostat_riigid("EE")$EE
-    if (is.null(s)) stop("Eurostatis pole Eesti andmeid.")
-    s
-  }, c(30, 100))
-  tul$voimsus_q_stat <- tryCatch(
-    list(seeria = voimsus_stat(tail(tul$voimsus_q$seeria$periods, 1), icu), staatus = "uuendatud"),
-    error = function(e) {
-      hoiata("voimsus_q_stat: ", conditionMessage(e), " Jäetakse alles eelmine versioon.")
-      list(seeria = if (is.null(vana$voimsus_q_stat)) list(periods = character(), values = numeric()) else vana$voimsus_q_stat, staatus = "vana")
-    })
+  # Eurostat ei_bsin_q_r2, sesoonselt korrigeeritud (sama rida, mida kasutab majandusplaaniindeks)
+  lisa("voimsus_q", function() eurostat_seeria("ei_bsin_q_r2", c(list(geo = "EE"), VOIMSUS_FILTRID)), c(30, 100))
 
   # ---- Tarbijahinnaindeks (IA021 kuu, IA001 aasta) --------------------------
   lisa("thi_m", function() { d <- px_paring("IA021", valik(NAITAJA, "1"), valik("Aasta", "*"), valik("Kuu", "*")); seeria(per_m(d$Aasta, d$Kuu), d$value) }, c(-20, 50))
@@ -474,41 +463,15 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
   lisa_pw("sadam_import_m", pw_ee("import"), c(0, 20000))
   lisa_pw("sadam_laevu_m", pw_ee("laevu"), c(0, 50000))
 
-  # ---- Majandususaldus ---------------------------------------------------------
-  # Kui majandusplaaniindeksi arvutus õnnestus, kasutatakse sealset ESI-t
-  # (Eurostat + hinnang Statistikaameti baromeetritest). Muidu ainult Eurostat.
-  if (!is.null(esi_kuu) && nrow(esi_kuu)) {
-    ametlik <- esi_kuu[esi_kuu$allikas == "Eurostat", ]
-    hinnang <- esi_kuu[esi_kuu$allikas != "Eurostat", ]
-    lisa("esi_m", function() seeria(norm_periood(ametlik$time), ametlik$Majandususaldus), c(30, 170))
-    tul$esi_m_hinnang <- list(
-      seeria = if (nrow(hinnang)) seeria(norm_periood(hinnang$time), hinnang$Majandususaldus) else list(periods = character(), values = numeric()),
-      staatus = "uuendatud")
-  } else {
-    lisa("esi_m", function() eurostat_seeria("ei_bssi_m_r2", list(geo = "EE", indic = "BS-ESI-I", s_adj = "SA", freq = "M")), c(30, 170))
-    tul$esi_m_hinnang <- list(seeria = vana$esi_m_hinnang, staatus = "vana")
-  }
-
-  # Majandususalduse alamindeksid (kindlustunde indikaatorid). Kuni Eurostati viimase
-  # kuuni Eurostati sesoonselt korrigeeritud saldod; sealt edasi Statistikaameti
-  # konjunktuuribaromeetrite (BAR01–BAR05) avaldatud kindlustunde indikaatorid, mis on
-  # ametlikud ja arvutatud Euroopa Komisjoni ühtlustatud metoodikaga.
-  for (k in list(c("kindl_toostus_m", "BS-ICI-BAL", "BAR03", "INDU_TOT_COF_B_M"),
-                 c("kindl_teenindus_m", "BS-SCI-BAL", "BAR05", "SERV_TOT_COF_B_M"),
-                 c("kindl_tarbijad_m", "BS-CSMCI-BAL", "BAR01", "CONS_TOT_COF_B_M"),
-                 c("kindl_jae_m", "BS-RCI-BAL", "BAR04", "RETA_TOT_COF_B_M"),
-                 c("kindl_ehitus_m", "BS-CCI-BAL", "BAR02", "BUIL_TOT_COF_B_M"))) local({
-    ind <- k[2]; tabel <- k[3]; kood <- k[4]
-    lisa(k[1], function() {
-      e <- eurostat_seeria("ei_bssi_m_r2", list(geo = "EE", indic = ind, s_adj = "SA", freq = "M"))
-      st <- tryCatch({
-        d <- px_paring(tabel, valik("N\u00e4itaja", kood), valik("Vaatlusperiood", "*"))
-        seeria(norm_periood(d$Vaatlusperiood), d$value)
-      }, error = function(err) { hoiata(k[1], ": Statistikaameti ", tabel, " ei laadinud (", conditionMessage(err), ")"); NULL })
-      if (is.null(st)) return(e)
-      uus <- st$periods > max(e$periods)
-      list(periods = c(e$periods, st$periods[uus]), values = c(e$values, st$values[uus]))
-    }, c(-100, 100))
+  # ---- Majandususaldus ja kindlustunde indikaatorid -------------------------------
+  # Eurostat ei_bssi_m_r2, sesoonselt korrigeeritud (Euroopa Komisjoni ühtlustatud
+  # konjunktuuriuuringud). ESI on indeks (pikaajaline keskmine 100), alamindeksid saldod.
+  lisa("esi_m", function() eurostat_seeria("ei_bssi_m_r2", list(geo = "EE", indic = "BS-ESI-I", s_adj = "SA", freq = "M")), c(30, 170))
+  for (k in list(c("kindl_toostus_m", "BS-ICI-BAL"), c("kindl_teenindus_m", "BS-SCI-BAL"),
+                 c("kindl_tarbijad_m", "BS-CSMCI-BAL"), c("kindl_jae_m", "BS-RCI-BAL"),
+                 c("kindl_ehitus_m", "BS-CCI-BAL"))) local({
+    ind <- k[2]
+    lisa(k[1], function() eurostat_seeria("ei_bssi_m_r2", list(geo = "EE", indic = ind, s_adj = "SA", freq = "M")), c(-100, 100))
   })
 
   # Avalehe tänane elektrihind: päevad eraldi väljal, mitte seeriana, et iga päev ei

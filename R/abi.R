@@ -260,40 +260,10 @@ emta_maksuvolg <- function(katseid = 3) {
   emta_loe_maksuvolg(paste(readLines(EMTA_MAKSUVOLG_FAIL, warn = FALSE, encoding = "UTF-8"), collapse = "\n"))
 }
 
-# ---- Töötleva tööstuse tootmisvõimsuse rakendatus ---------------------------
-# Ajalooline rida: Eurostati tabel teibs070 (%, sesoonselt korrigeeritud). Kui see
-# ei laadi, kasutatakse sama rida andmestikust ei_bsin_q_r2 (BS-ICU-PC, SA).
-voimsus_eurostat_riigid <- function(geos) {
-  tryCatch(eurostat_riigid("teibs070", list(), geos), error = function(e) {
-    message("teibs070 ei laadinud (", conditionMessage(e), "), kasutan andmestikku ei_bsin_q_r2.")
-    eurostat_riigid("ei_bsin_q_r2", list(indic = "BS-ICU-PC", s_adj = "SA", freq = "Q"), geos)
-  })
-}
-
-# Eesti kvartalid, mida Eurostatis veel pole (pärast perioodi `viimane`, nt "2026Q2"):
-# Statistikaameti tööstusbaromeeter BAR03, näitaja INDU_TOT_13_QP_Q. Küsimust
-# küsitakse kvartali esimesel kuul.
-#   icu: majandusplaaniindeksi skripti rida (time, values), kus BAR03 on juba
-#        hooajaliselt korrigeeritud; siis näitavad leht ja indeks sama arvu.
-#        Kui seda pole (indeksi arvutus ebaõnnestus), võetakse BAR03 otse,
-#        hooajaliselt korrigeerimata.
-voimsus_stat <- function(viimane, icu = NULL) {
-  if (!length(viimane)) viimane <- ""
-  if (!is.null(icu) && nrow(icu)) {
-    lt <- as.POSIXlt(as.Date(icu$time))
-    p <- sprintf("%dQ%d", lt$year + 1900L, lt$mon %/% 3L + 1L)
-    v <- icu$values
-  } else {
-    d <- px_paring("BAR03", valik("N\u00e4itaja", "INDU_TOT_13_QP_Q"), valik("Vaatlusperiood", "*"))
-    d <- d[!is.na(d$value), ]
-    kv <- sprintf("%sQ%d", substr(d$Vaatlusperiood, 1, 4), (as.integer(substr(d$Vaatlusperiood, 6, 7)) - 1L) %/% 3L + 1L)
-    v <- tapply(d$value, kv, mean)
-    p <- names(v); v <- as.numeric(v)
-  }
-  ok <- !is.na(v) & p > viimane
-  if (any(v[ok] < 30 | v[ok] > 100)) stop("BAR03: tootmisvõimsuse rakendatus väljaspool vahemikku [30, 100].")
-  seeria(p[ok], v[ok])
-}
+# ---- Töötleva tööstuse tootmisvõimsuse rakendatus -----------------------------
+# Eurostat ei_bsin_q_r2, BS-ICU-PC, sesoonselt korrigeeritud (sama rida, mida kasutab
+# majandusplaaniindeks). Varem kasutatud teibs070 on korrigeerimata.
+VOIMSUS_FILTRID <- list(indic = "BS-ICU-PC", s_adj = "SA", freq = "Q")
 
 # ---- Euroopa Keskpank (ECB Data Portal) -------------------------------------
 # Üks päring mitme riigi kohta -> nimega list seeriatest (NULL, kui riigil seda rida pole).
@@ -598,7 +568,7 @@ pw_kiire <- function(paevi = 28) {
 # ---- Eurostat ---------------------------------------------------------------
 # get_eurostat: paketi eurostat samanimeline funktsioon koos korduskatsete ja
 # vahemäluga. Kuna see on defineeritud töökeskkonnas, kasutavad seda ka
-# metoodikaskriptid (majandusplaaniindeks_sca.R, esi_eesti.R), mis kutsuvad
+# metoodikaskript majandusplaaniindeks_sca.R, mis kutsub
 # get_eurostat() ilma paketi nimeta; neid skripte pole vaja muuta ja eraldi
 # käivitades töötavad nad endiselt paketi enda funktsiooniga.
 #   * Ajutise vea korral proovitakse uuesti (vaikimisi 3 katset, paus 5 s, 10 s).
@@ -679,7 +649,7 @@ eurostat_plaan <- function() {
                           unit = "PC_POP", s_adj = "SA", freq = "Q"),
     nrg_pc_205     = list(geo = riigid, nrg_cons = "TOT_KWH", tax = "X_TAX", currency = "EUR", unit = "KWH"),
     nasa_10_ki     = list(geo = riigid, na_item = "SRG_S14_S15", unit = "PC", freq = "A"),
-    teibs070       = list(geo = riigid),
+    ei_bsin_q_r2   = c(list(geo = riigid), VOIMSUS_FILTRID),
     isoc_eb_ai     = list(geo = c(riigid, "EU27_2020"), indic_is = "E_AI_TANY", size_emp = "GE10", unit = "PC_ENT", freq = "A")
   )
 }
@@ -1288,10 +1258,10 @@ aeg_utc <- function() format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
 # ---- Majandusplaaniindeks -> JSON ---------------------------------------------
 # Kutsutakse välja majandusplaaniindeks_sca.R lõpus.
-kirjuta_majandusplaan <- function(kokku, naitajad, esi, base_year, std_algus, std_lopp, std_valja,
-                                  icu_bar03 = NULL, fail = "majandusplaan.json") {
+kirjuta_majandusplaan <- function(kokku, naitajad, base_year, std_algus, std_lopp, std_valja,
+                                  fail = "majandusplaan.json") {
   cols <- c("time", "n_naitajaid", "Majandusplaaniindeks", "Koond_kv_muutus_%",
-            "Koond_aasta_muutus_%", "Koond_z", naitajad, "ESI_hinnatud_kuid")
+            "Koond_aasta_muutus_%", "Koond_z", naitajad)
   puudu <- setdiff(cols, names(kokku))
   if (length(puudu)) stop("Majandusplaaniindeks: puuduvad veerud ", paste(puudu, collapse = ", "))
 
@@ -1313,8 +1283,6 @@ kirjuta_majandusplaan <- function(kokku, naitajad, esi, base_year, std_algus, st
   }
 
   read <- lapply(seq_len(nrow(df)), function(i) unname(as.list(df[i, , drop = TRUE])))
-  hinn <- esi$kuu[esi$kuu$allikas != "Eurostat", c("time", "Majandususaldus")]
-  esi_hinnatud <- lapply(seq_len(nrow(hinn)), function(i) list(format(as.Date(hinn$time[i]), "%Y-%m-%d"), round(hinn$Majandususaldus[i], 6)))
 
   kirjuta_json(list(
     cols         = I(cols),
@@ -1322,10 +1290,7 @@ kirjuta_majandusplaan <- function(kokku, naitajad, esi, base_year, std_algus, st
     naitajad     = I(naitajad),
     base_year    = base_year,
     std          = list(algus = format(std_algus), lopp = format(std_lopp), valja = I(as.integer(std_valja))),
-    uuendatud    = as.numeric(Sys.time()),
-    esi_hinnatud = esi_hinnatud,
-    # Kvartalid, mille tootmisvõimsuste tase on Statistikaameti tabelist BAR03
-    icu_bar03    = I(if (is.null(icu_bar03)) character() else format(as.Date(icu_bar03$time), "%Y-%m-%d"))
+    uuendatud    = as.numeric(Sys.time())
   ), fail)
   invisible(TRUE)
 }
