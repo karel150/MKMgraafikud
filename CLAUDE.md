@@ -98,6 +98,6 @@ ainult koodi lugemisest ei piisa, sest vead tulevad välja alles joonistamisel.
   piiri salvestada.
   Uus päringufunktsioon peab kutsuma `aja_kontroll()`-i.
 * **IMF PortWatch** uueneb kord nädalas (kolmapäeviti) ja tal on oma ajaeelarve (6 min), vt README.
-  Samamoodi kord nädalas päritakse **AMECO** (TFP) DBnomicsist ja **Maa- ja Ruumiameti** korteritehingud.
+  Samamoodi kord nädalas päritakse **AMECO** (TFP, komisjoni Redisstati liidesest) ja **Maa- ja Ruumiameti** korteritehingud.
 * `tools/indeksi_vorm.py` kirjutab CSV-d reavahetusega `\r\n`, ülejäänud failid (ka `tools/prognoosi_vorm.py` kirjutatav `andmed/prognoosid.csv`) on `\n`-ga.
 * Kasutaja e-posti aadress on isiklik info: ära kasuta seda mujal kui tema enda töö tuvastamiseks.

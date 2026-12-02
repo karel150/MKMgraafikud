@@ -494,7 +494,7 @@ koosta_naitajad <- function(esi_kuu = NULL, icu = NULL) {
       hoiata("kinnisvara_maakonnad: ", conditionMessage(e), ". Jäetakse alles eelmine versioon.")
       vana_pw$kinnisvara_maakonnad
     })
-  # Viimase katse kuupäev (ka ebaõnnestunud): aeglase DBnomicsi tõttu proovitakse kõige rohkem kord nädalas
+  # Viimase katse kuupäev (ka ebaõnnestunud): AMECO-t proovitakse kõige rohkem kord nädalas
   tfp_uuendatud <- if (ameco_uuenda()) format(Sys.Date()) else vana_pw$tfp_uuendatud
 
   list(

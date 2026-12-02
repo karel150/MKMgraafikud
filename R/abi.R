@@ -124,7 +124,8 @@ WGI_MOOTMED <- c(VA = "Kodanike hääl ja avalik vastutus", PV = "Poliitiline st
 BREADY_SAMBAD <- c(WB_WDI_IC_BRE_P1_RF = "Õigusraamistik", WB_WDI_IC_BRE_P2_PS = "Avalikud teenused",
                    WB_WDI_IC_BRE_P3_OE = "Tegevuse tõhusus")
 
-http_json <- function(url, query = list(), katseid = 3, ooteaeg = 60) {
+# lihtsusta = FALSE jätab JSON-i listideks (nt JSON-stat vastuse jaoks, vt jsonstat_df)
+http_json <- function(url, query = list(), katseid = 3, ooteaeg = 60, lihtsusta = TRUE) {
   aja_kontroll(sub("\\?.*$", "", url))
   vastus <- NULL
   for (k in seq_len(katseid)) {
@@ -135,7 +136,7 @@ http_json <- function(url, query = list(), katseid = 3, ooteaeg = 60) {
   }
   if (inherits(vastus, "error")) stop(conditionMessage(vastus))
   stop_for_status(vastus, task = paste("laadida", url))
-  fromJSON(content(vastus, as = "text", encoding = "UTF-8"))
+  fromJSON(content(vastus, as = "text", encoding = "UTF-8"), simplifyVector = lihtsusta)
 }
 
 # Data360 päring (API annab kuni 1000 rida korraga) -> data.frame(naitaja, riik, moot, aasta, v)
@@ -963,12 +964,16 @@ tootlikkus_el_suhtes <- local({
   }
 })
 
-# ---- AMECO (Euroopa Komisjon) DBnomicsi kaudu ---------------------------------
-# AMECO riigikoodid. Komisjoni prognoosiaastaid ei võeta: ainult aastad enne jooksvat.
+# ---- AMECO (Euroopa Komisjon) ---------------------------------------------------
+# Ametlik liides: komisjoni levitusplatvorm (Redisstat, sama ülesehitus nagu Eurostati
+# statistics/1.0 JSON-stat liidesel). AMECO muutujad on peatükkide kaupa andmestikes, muutuja
+# kood on dimensioonis ITEM. Komisjoni prognoosiaastaid ei võeta: ainult aastad enne jooksvat.
+AMECO_API <- "https://webgate.ec.europa.eu/ecfin/redisstat/api/dissemination/statistics/1.0/data/"
+AMECO_ANDMESTIKUD <- c(ZVGDF = "AMECO_CHAPTER08-02")   # 8.2 Factor productivity, total economy
 AMECO_RIIGID <- c(EE = "EST", LV = "LVA", LT = "LTU", FI = "FIN", SE = "SWE", EU27_2020 = "EU27")
-# AMECO uueneb kaks korda aastas (komisjoni kevad- ja sügisprognoosiga) ning DBnomics on vahel
-# väga aeglane, seega päritakse seda kord nädalas: kolmapäeviti või siis, kui viimasest katsest
-# (naitajad.json väli tfp_uuendatud, kirjutatakse ka ebaõnnestumise korral) on möödas vähemalt 7 päeva. Muul ajal jääb alles
+# AMECO uueneb kaks korda aastas (komisjoni kevad- ja sügisprognoosiga), seega päritakse seda
+# kord nädalas: kolmapäeviti või siis, kui viimasest katsest (naitajad.json väli tfp_uuendatud,
+# kirjutatakse ka ebaõnnestumise korral) on möödas vähemalt 7 päeva. Muul ajal jääb alles
 # eelmine versioon. Keskkonnamuutuja AMECO_ALATI=1 sunnib uuendama.
 .ameco_malu <- new.env(parent = emptyenv())
 AMECO_UUENDUSPAEV <- 3L   # ISO nädalapäev: 3 = kolmapäev
@@ -992,22 +997,25 @@ ameco_seeriad <- local({
       return(vahemalu[[muutuja]])
     }
     tulemus <- tryCatch({
-      v <- http_json(paste0("https://api.db.nomics.world/v22/series/AMECO/", muutuja),
-                     list(observations = 1, limit = 100), katseid = 2, ooteaeg = 120)
-      d <- v$series$docs
-      if (!is.data.frame(d) || !nrow(d)) stop("AMECO ", muutuja, ": DBnomics ei tagastanud seeriaid.")
-      kood <- toupper(sub("\\..*$", "", d$series_code))
+      andmestik <- AMECO_ANDMESTIKUD[[muutuja]]
+      if (is.null(andmestik)) stop("AMECO ", muutuja, ": andmestik on määramata (AMECO_ANDMESTIKUD).")
       viimane <- as.integer(format(Sys.Date(), "%Y")) - 1
+      # Riigifiltrit päringusse ei panda (liides ei toeta geo-parameetrit), vastus on väike
+      url <- paste0(AMECO_API, andmestik, "?lang=EN&sinceTimePeriod=1995")
+      df <- jsonstat_df(http_json(url, katseid = 3, ooteaeg = 60, lihtsusta = FALSE))
+      if (is.null(df) || !nrow(df)) stop("AMECO ", muutuja, ": päring ei tagastanud andmeid.")
+      df <- df[df$ITEM == muutuja & !is.na(df$value), ]
+      df$aasta <- suppressWarnings(as.integer(df$TIME_PERIOD))
+      df <- df[!is.na(df$aasta) & df$aasta <= viimane, ]
       out <- lapply(AMECO_RIIGID, function(k) {
-        i <- which(kood == k)[1]
-        if (is.na(i)) return(NULL)
-        p <- as.character(unlist(d$period[[i]])); x <- suppressWarnings(as.numeric(unlist(d$value[[i]])))
-        hoia <- !is.na(x) & suppressWarnings(as.integer(substr(p, 1, 4))) <= viimane
-        if (!any(hoia)) return(NULL)
-        seeria(p[hoia], round(x[hoia], 1))
+        x <- df[df$REF_AREA == k, ]
+        if (!nrow(x)) return(NULL)
+        x <- x[order(x$aasta), ]
+        seeria(as.character(x$aasta), round(x$value, 1))
       })
       names(out) <- names(AMECO_RIIGID)
-      if (is.null(out$EE)) stop("AMECO ", muutuja, ": Eesti seeriat ei leitud (koodid: ", paste(head(kood, 10), collapse = ", "), ").")
+      if (is.null(out$EE)) stop("AMECO ", muutuja, ": Eesti seeriat ei leitud (piirkonnad: ",
+                                paste(head(unique(df$REF_AREA), 10), collapse = ", "), ").")
       out
     }, error = function(e) e)
     assign(muutuja, tulemus, envir = vahemalu)
