@@ -1,6 +1,5 @@
 library(tidyverse)   # sisaldab lubridate'i (year, floor_date)
 library(eurostat)
-source("R/esi_eesti.R", encoding = "UTF-8")   # majandususalduse indikaator (ESI)
 
 # =============================================================================
 # Majandusplaaniindeks — hooajaliselt korrigeeritud tasemete põhjal
@@ -82,7 +81,9 @@ spec <- tribble(
   "Välisinvesteeringud",    "bop_iip6_q",     "Q", list(geo = "EE", currency = "MIO_EUR", bop_item = "FA__D__F", sector10 = "S1",
                                                         sectpart = "S1", stk_flow = "L_LE", partner = "WRL_REST", freq = "Q"),
   # Tööstuse tootmisvõimsuste rakendamine, %, SA
-  "Tootmisvõimsused",       "ei_bsin_q_r2",   "Q", list(geo = "EE", indic = "BS-ICU-PC", s_adj = "SA", freq = "Q")
+  "Tootmisvõimsused",       "ei_bsin_q_r2",   "Q", list(geo = "EE", indic = "BS-ICU-PC", s_adj = "SA", freq = "Q"),
+  # Majandususaldus (ESI), Eurostati ametlik, SA; kuuandmetest kvartali keskmine
+  "Majandususaldus",        "ei_bssi_m_r2",   "M", list(geo = "EE", indic = "BS-ESI-I", s_adj = "SA", freq = "M")
 )
 
 # ---- Andmete laadimine -------------------------------------------------------
@@ -91,68 +92,6 @@ tasemed <- pmap(spec, \(nimi, id, sagedus, filters) {
   if (sagedus == "M") df <- to_quarterly(df)
   df
 }) |> set_names(spec$nimi)
-
-# ---- Tootmisvõimsused alates 2026 III kvartalist: Statistikaamet BAR03 --------
-# Eurostati rida (SA) kasutatakse kuni 2026 II kvartalini. Alates 2026 III
-# kvartalist võetakse tase Statistikaameti tabelist BAR03 (näitaja
-# INDU_TOT_13_QP_Q, "Tootmisvõimsuste rakendatuse tase praegu, %"). Küsimus on
-# kvartaalne ja seda küsitakse kvartali esimesel kuul, ülejäänud kuud on tühjad.
-# BAR03 on korrigeerimata (NSA). Hooajategur = Eurostati NSA − SA keskmine sama
-# kvartali kohta viimase 5 täisaasta jooksul (sama põhimõte nagu esi_eesti.R-is).
-icu_bar03_algus <- as.Date("2026-07-01")
-
-icu_bar03 <- esi_lae_statee_tabel("BAR03", "INDU_TOT_13_QP_Q") |>
-  mutate(time = floor_date(time, "quarter")) |>
-  filter(time >= icu_bar03_algus) |>
-  group_by(time) |>
-  summarise(NSA = mean(NSA), .groups = "drop")
-
-icu_hooaeg <- tryCatch({
-  get_eurostat("ei_bsin_q_r2", filters = list(geo = "EE", indic = "BS-ICU-PC", s_adj = c("SA", "NSA"), freq = "Q"),
-               time_format = "date", cache = FALSE) |>
-    filter(!is.na(values)) |>
-    select(time, s_adj, values) |>
-    pivot_wider(names_from = s_adj, values_from = values) |>
-    filter(!is.na(SA), !is.na(NSA), time < icu_bar03_algus) |>
-    filter(year(time) > max(year(time)) - 5) |>
-    group_by(kv = quarter(time)) |>
-    summarise(tegur = mean(NSA - SA), .groups = "drop")
-}, error = function(e) {
-  hoiata("Tootmisvõimsused: Eurostati NSA rida ei laadinud (", conditionMessage(e),
-         "). BAR03 andmeid kasutatakse hooajaliselt korrigeerimata kujul.")
-  tibble(kv = 1:4, tegur = 0)
-})
-
-icu_bar03 <- icu_bar03 |>
-  mutate(kv = quarter(time)) |>
-  left_join(icu_hooaeg, by = "kv") |>
-  mutate(values = NSA - coalesce(tegur, 0)) |>
-  select(time, values)
-
-tasemed[["Tootmisv\u00f5imsused"]] <- tasemed[["Tootmisv\u00f5imsused"]] |>
-  filter(time < icu_bar03_algus) |>
-  bind_rows(icu_bar03) |>
-  arrange(time)
-
-message("Tootmisvõimsused BAR03-st: ",
-        if (nrow(icu_bar03)) paste(format(icu_bar03$time, "%Y-%m"), round(icu_bar03$values, 1), collapse = "; ") else "andmeid pole")
-
-# Majandususaldus (ESI): Eurostati ametlik ESI; kuud, mida Eurostat veel ei
-# avalda, arvutatakse statistikaameti baromeetritest EK metoodikaga.
-esi <- esi_eesti()
-tasemed$Majandususaldus <- esi$kuu |>
-  select(time, values = Majandususaldus) |>
-  to_quarterly()
-
-esi_kvartal <- esi$kuu |>
-  mutate(time = floor_date(time, "quarter")) |>
-  group_by(time) |>
-  summarise(
-    kuid            = n(),
-    Majandususaldus = mean(Majandususaldus),
-    hinnatud_kuid   = sum(allikas != "Eurostat"),
-    .groups = "drop"
-  )
 
 naitajad <- names(tasemed)
 
@@ -228,8 +167,7 @@ kokku <- tibble(
   `Koond_aasta_muutus_%` = (tase / lag(tase, 4) - 1) * 100,
   Koond_z                = koond_z
 ) |>
-  left_join(indeksid, by = "time") |>
-  left_join(select(esi_kvartal, time, ESI_hinnatud_kuid = hinnatud_kuid), by = "time")
+  left_join(indeksid, by = "time")
 
 # Visualiseerimiseks
 andmed <- kokku |> filter(time >= algus_visual)
@@ -240,10 +178,8 @@ andmed <- kokku |> filter(time >= algus_visual)
 kirjuta_majandusplaan(
   kokku     = kokku,
   naitajad  = naitajad,
-  esi       = esi,
   base_year = base_year,
   std_algus = std_algus,
   std_lopp  = std_lopp,
-  std_valja = std_valja,
-  icu_bar03 = icu_bar03
+  std_valja = std_valja
 )

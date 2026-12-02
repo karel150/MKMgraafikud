@@ -28,7 +28,7 @@ andmeallikad (Statistikaamet, Eurostat, ECB, EMTA, Maailmapank, Elering, IMF Por
 | `R/uuenda.R` | Peaskript, käivitab kõik osad järjekorras. Käivita repo juurkaustast. |
 | `R/abi.R` | Abifunktsioonid: päringud, teisendused, kontrollid, failide kirjutamine. Uus abifunktsioon käib siia. |
 | `R/naitajad.R`, `R/vordlus.R`, `R/indeksid.R` | Kolm väljundfaili koostajat. |
-| `R/majandusplaaniindeks_sca.R`, `R/esi_eesti.R` | Majandusplaaniindeks ja ESI hinnang. |
+| `R/majandusplaaniindeks_sca.R` | Majandusplaaniindeks (ESI ja tootmisvõimsus otse Eurostatist). |
 | `andmed/*.csv` | Käsitsi hoitav sisend (indeksid, ülevaated, EMTA maksuvõlg). |
 | `docs/index.html` | Terve veebileht ühes failis (~2000 rida): HTML, CSS ja JS koos. |
 | `docs/data/*.json` | Lehe andmed. Kirjutab robot, käsitsi ei muuda – erand on `kokkuvote.json`. |

@@ -419,7 +419,7 @@ footer a { color: var(--muted); }
           <details class="mp-meth">
             <summary>Metoodika</summary>
             <p>Majandusplaaniindeks koondab kaheksa hooajaliselt korrigeeritud näitajat: SKP, eksport, põhivarainvesteeringud, tootlikkus hõivatu kohta, hõive, välisinvesteeringute positsioon, tööstuse tootmisvõimsuste rakendamine ja majandususaldus. Iga näitaja kvartalimuutus (100 × Δlog) kaalutakse pöördvõrdeliselt tema standardhälbega (Conference Boardi meetod), et volatiilsed näitajad ei domineeriks. Muutused kumuleeritakse tasemeindeksiks, mille 2023. aasta keskmine on 100.</p>
-            <p>Standardiseerimise keskmine ja hälve on hinnatud perioodil 2010–2023, COVID-aastad 2020–2021 välja jäetud. Majandususaldus on Eurostati ametlik ESI. Kuud, mida Eurostat pole avaldanud (alates 05/2026), on hinnatud Statistikaameti baromeetritest Euroopa Komisjoni metoodikaga ja kalibreeritud ametliku ESI vastu. Tootmisvõimsuste rakendatuse tase on kuni 2026. aasta II kvartalini Eurostati hooajaliselt korrigeeritud rida, alates III kvartalist Statistikaameti tööstusbaromeetri tabel BAR03. BAR03 väärtused on hooajaliselt korrigeeritud Eurostati viimase viie aasta keskmise hooajateguriga.</p>
+            <p>Standardiseerimise keskmine ja hälve on hinnatud perioodil 2010–2023, COVID-aastad 2020–2021 välja jäetud. Majandususaldus on Eurostati ametlik majandususalduse indikaator (ESI, ei_bssi_m_r2), kvartali väärtus on kuude keskmine. Tootmisvõimsuste rakendatuse tase on Eurostati hooajaliselt korrigeeritud rida (ei_bsin_q_r2). Mõlemad pärinevad Euroopa Komisjoni ühtlustatud konjunktuuriuuringutest.</p>
           </details>
         </div>
       </div>
@@ -490,7 +490,7 @@ const SEERIA_NAITAJA = {
   tootl_q: ['8', '%'], tootl_a: ['8', '%'], thi_m: ['9', '%'], thi_a: ['9', '%'], elekter_h: '10',
   palk_q_lvl: ['11', ' €'], palk_a_lvl: ['11', ' €'], palk_q_yoy: ['11', '%'],
   mediaan_q: ['12', ' €'], mediaan_a: ['12', ' €'],
-  esi_m: ['13', ' punkti'], esi_m_hinnang: ['13', ' punkti'],
+  esi_m: ['13', ' punkti'],
   tootus_q: ['14', '%'], regtootud_m: ['14b', ''], volg_a: ['15', '%'],
   vab_maar_q: ['16', '%'], vab_arv_q: ['16', ''], tk_vabad_m: ['16b', ''], tk_vabad_c_m: ['16c', ''],
   tootl_el_a: ['36', '%'], tfp_a_ee: '52', kv_korter_med_eesti_q: '57', kv_korter_arv_eesti_q: '58', tootl_el_pps_kokku_a: '56', tootl_el_nom_kokku_a: '56', tootl_ta_kokku_a: '53', tootl_ta_toostus_a: '53', tootl_ta_ehitus_a: '53', tootl_ta_kaubandus_a: '53', tootl_ta_info_a: '53', tootl_ta_kutse_a: '53', ulc_nom_q: ['17', '%'], ulc_real_q: ['17', '%'], ulc_nom_a: ['17', '%'], ulc_real_a: ['17', '%'],
@@ -672,11 +672,8 @@ function koostaGrupid(D, META) {
       note: f === 'Q' ? 'Kvartali lõpu seis.' : f === 'A' ? 'Aasta lõpu seis.' : undefined });
   };
   const mvArvF = { M: mvArv(), Q: mvArv('Q'), A: mvArv('A') };
-  // ---- 33: tootmisvõimsuse rakendatus: Eurostati rida + Statistikaameti kvartalid, mida Eurostatis veel pole
-  const vmE = S('voimsus_q'), vmS = S('voimsus_q_stat'), vmViim = vmE.periods.at(-1) || '';
-  const vmLisa = vmS.periods.map((p, i) => [p, vmS.values[i]]).filter(([p, v]) => p > vmViim && v != null);
-  const vmKoik = { periods: vmE.periods.concat(vmLisa.map((x) => x[0])), values: vmE.values.concat(vmLisa.map((x) => r1(x[1]))) };
-  const vmQ = alates(vmKoik, ALGUS), vmStat = new Set(vmLisa.map((x) => x[0]));
+  // ---- 33: tootmisvõimsuse rakendatus (Eurostat, sesoonselt korrigeeritud)
+  const vmKoik = S('voimsus_q'), vmQ = alates(vmKoik, ALGUS);
   // ---- 3–5: eksport -------------------------------------------------------------
   const ekspNom = (k) => ({ Q: alates(muutus(S(k + '_q_cur'), 4), ALGUS), A: muutus(S(k + '_a_cur'), 1) });
   const kaupN = ekspNom('ekspK'), teenN = ekspNom('ekspT');
@@ -725,23 +722,16 @@ function koostaGrupid(D, META) {
   const el_ = S('elekter_h'); const elH = { periods: el_.periods, values: el_.values.map((v) => r2(v * 100)) };
   const elA = koonda(elH, aKey, 2, (v) => r2(mean(v)));
   // ---- 13: majandususaldus ------------------------------------------------------
-  const esiO = S('esi_m'), esiH = S('esi_m_hinnang');
-  const lastO = esiO.periods.at(-1);
-  const hinn = { periods: esiH.periods.filter((p) => p > lastO), values: esiH.values.filter((_, i) => esiH.periods[i] > lastO) };
-  const esiAll = { periods: [...esiO.periods, ...hinn.periods], values: [...esiO.values, ...hinn.values] };
-  const isEst = new Set(hinn.periods);
-  const esiM = alates(esiAll, ALGUS);
-  const esiQall = alates(koonda(esiAll, kvKey, 3, (v) => r1(mean(v))), ALGUS);
-  const qEst = new Set(hinn.periods.map(kvKey));
+  const esiO = S('esi_m');
+  const esiM = alates(esiO, ALGUS);
+  const esiQall = alates(koonda(esiO, kvKey, 3, (v) => r1(mean(v))), ALGUS);
   const esiA = koonda(esiO, aKey, 12, (v) => r1(mean(v)));
-  const mmyy = (p) => p.slice(5) + '/' + p.slice(0, 4);
   // Majandususalduse alamindeksid: kuu, kvartali ja aasta keskmine
   const kindlF = (k) => ({ M: xy(Q(k)), Q: xy(koonda(Q(k), kvKey, 3, (v) => r1(mean(v))), { note: 'Kvartali kuude keskmine.' }),
     A: xy(koonda(S(k), aKey, 12, (v) => r1(mean(v))), { note: 'Aasta kuude keskmine. Poolikut aastat ei näidata.' }) });
   const TA_MARKUS = 'Aastad, mida Statistikaamet pole veel avaldanud, on Eurostatist (võivad olla esialgsed).';
-  const KINDL_MARKUS = 'Kuni Eurostati viimase avaldatud kuuni Eurostati sesoonselt korrigeeritud andmed; hilisemad kuud on Statistikaameti konjunktuuribaromeetrite kindlustunde indikaatorid, mis ei ole sesoonselt korrigeeritud. Seetõttu ja 2026. aastal vahetunud uuringu läbiviija tõttu võib aegreas olla katkestus.';
-  const esiNote = 'Sesoonselt korrigeeritud. 2026. aastal vahetus konjunktuuribaromeetrite uuringu läbiviija, mistõttu võib aegreas olla katkestusi.' +
-    (hinn.periods.length ? ` Eurostat pole pärast ${mmyy(lastO)} andmeid avaldanud. Katkendjoon: arvutatud Statistikaameti konjunktuuribaromeetritest (BAR01–BAR05) Euroopa Komisjoni metoodikaga.` : '');
+  const KINDL_MARKUS = 'Sesoonselt korrigeeritud. 2026. aastal vahetus konjunktuuribaromeetrite uuringu läbiviija, mistõttu võib aegreas olla katkestus.';
+  const esiNote = 'Sesoonselt korrigeeritud. 2026. aastal vahetus konjunktuuribaromeetrite uuringu läbiviija, mistõttu võib aegreas olla katkestusi.';
   // ---- 16: vabad ametikohad -------------------------------------------------------
   const vabM = S('vab_maar_q'), vabA = S('vab_arv_q');
   // ---- 17: tööjõu ühikukulu ---------------------------------------------------------
@@ -809,11 +799,10 @@ function koostaGrupid(D, META) {
     { nr: '2', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'yoy',
       F: { M: xy(Q('tootlev_m_yoy')), Q: xy(tooQ), A: xy(tooA) },
       src: 'Statistikaamet TO0053', url: SA('TO0053'), note: 'Töötlev tööstus (EMTAK C), kalendaarselt korrigeeritud. Kvartali- ja aastamuutus on arvutatud mahuindeksi perioodikeskmistest.' },
-    { nr: '33', unitChip: '% tootmisvõimsusest', kind: 'line', unit: '%', head: 'level', scale: true, estName: 'Statistikaamet',
-      F: { Q: xy(vmQ, { est: vmStat.size ? vmQ.periods.map((p, i) => (vmStat.has(p) || vmStat.has(vmQ.periods[i + 1]) ? vmQ.values[i] : null)) : undefined,
-             note: 'Sesoonselt korrigeeritud.' + (vmStat.size ? ' Katkendjoon: kvartalid, mida Eurostat pole veel avaldanud, Statistikaameti tööstusbaromeetrist (BAR03).' : '') }),
+    { nr: '33', unitChip: '% tootmisvõimsusest', kind: 'line', unit: '%', head: 'level', scale: true,
+      F: { Q: xy(vmQ, { note: 'Sesoonselt korrigeeritud.' }),
            A: xy(koonda(vmKoik, aKey, 4, (v) => r1(mean(v))), { note: 'Aasta kvartalite keskmine. Poolikut aastat ei näidata.' }) },
-      src: 'Eurostat teibs070', url: 'https://ec.europa.eu/eurostat/databrowser/view/teibs070/default/table' },
+      src: 'Eurostat ei_bsin_q_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bsin_q_r2/default/table' },
     { nr: '20b', unitChip: 'mahu muutus aasta varem, %', kind: 'bar', unit: '%', head: 'custom', F: jaemF,
       src: 'Statistikaamet KM020', url: SA('KM020'), note: 'Jaekaubandus v.a mootorsõidukid (G47), mahuindeks püsivhindades. Kvartali ja aasta muutus on arvutatud kuuindeksite keskmisest. Sesoonselt korrigeerimata.' },
     { nr: '20', unitChip: '%, aasta varem', kind: 'tulbad', unit: '%', head: 'yoy',
@@ -1050,27 +1039,25 @@ function koostaGrupid(D, META) {
       F: { Q: xy(Q('mitteakt_q')), A: xy(koonda(S('mitteakt_q'), aKey, 4, (v) => r1(mean(v))), { note: 'Aasta väärtus on kvartalite keskmine.' }) },
       src: 'Statistikaamet TT0160', url: SA('TT0160'), note: 'Mitteaktiivsed 15–74-aastaste rahvastikust (tööjõud + mitteaktiivsed).' },
 
-    { nr: '13', unitChip: 'punkti', extraChip: 'pikaajaline keskmine = 100', kind: 'line', unit: '', ref: 100, head: 'level', estName: 'Statistikaamet',
-      F: { M: { x: esiM.periods.map(silt), y: esiM.periods.map((p, i) => (isEst.has(p) ? null : esiM.values[i])),
-                est: hinn.periods.length ? esiM.periods.map((p, i) => (isEst.has(p) || p === lastO ? esiM.values[i] : null)) : undefined },
-           Q: { x: esiQall.periods.map(silt), y: esiQall.periods.map((p, i) => (qEst.has(p) ? null : esiQall.values[i])),
-                est: qEst.size ? esiQall.periods.map((p, i) => (qEst.has(p) || qEst.has(esiQall.periods[i + 1]) ? esiQall.values[i] : null)) : undefined, note: 'Kvartali kuude keskmine.' },
+    { nr: '13', unitChip: 'punkti', extraChip: 'pikaajaline keskmine = 100', kind: 'line', unit: '', ref: 100, head: 'level',
+      F: { M: xy(esiM),
+           Q: xy(esiQall, { note: 'Kvartali kuude keskmine.' }),
            A: xy(alates(esiA, ALGUS), { note: 'Aasta kuude keskmine. Poolikut aastat ei näidata.' }) },
       src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table', note: esiNote },
     { nr: '40', unitChip: 'saldo', kind: 'line', unit: '', dec: 1, head: 'level', ref: 0,
-      F: kindlF('kindl_toostus_m'), src: 'Eurostat ei_bssi_m_r2; Statistikaamet BAR03', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
+      F: kindlF('kindl_toostus_m'), src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
       note: 'Tööstusettevõtete küsitlus. Saldo on positiivsete ja negatiivsete vastuste osakaalu vahe protsendipunktides. ' + KINDL_MARKUS },
     { nr: '41', unitChip: 'saldo', kind: 'line', unit: '', dec: 1, head: 'level', ref: 0,
-      F: kindlF('kindl_teenindus_m'), src: 'Eurostat ei_bssi_m_r2; Statistikaamet BAR05', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
+      F: kindlF('kindl_teenindus_m'), src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
       note: 'Teenindusettevõtete küsitlus. Saldo on positiivsete ja negatiivsete vastuste osakaalu vahe protsendipunktides. ' + KINDL_MARKUS },
     { nr: '42', unitChip: 'saldo', kind: 'line', unit: '', dec: 1, head: 'level', ref: 0,
-      F: kindlF('kindl_tarbijad_m'), src: 'Eurostat ei_bssi_m_r2; Statistikaamet BAR01', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
+      F: kindlF('kindl_tarbijad_m'), src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
       note: 'Tarbijate küsitlus. Saldo on positiivsete ja negatiivsete vastuste osakaalu vahe protsendipunktides. ' + KINDL_MARKUS },
     { nr: '43', unitChip: 'saldo', kind: 'line', unit: '', dec: 1, head: 'level', ref: 0,
-      F: kindlF('kindl_jae_m'), src: 'Eurostat ei_bssi_m_r2; Statistikaamet BAR04', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
+      F: kindlF('kindl_jae_m'), src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
       note: 'Jaekaubandusettevõtete küsitlus. Saldo on positiivsete ja negatiivsete vastuste osakaalu vahe protsendipunktides. ' + KINDL_MARKUS },
     { nr: '44', unitChip: 'saldo', kind: 'line', unit: '', dec: 1, head: 'level', ref: 0,
-      F: kindlF('kindl_ehitus_m'), src: 'Eurostat ei_bssi_m_r2; Statistikaamet BAR02', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
+      F: kindlF('kindl_ehitus_m'), src: 'Eurostat ei_bssi_m_r2', url: 'https://ec.europa.eu/eurostat/databrowser/view/ei_bssi_m_r2/default/table',
       note: 'Ehitusettevõtete küsitlus. Saldo on positiivsete ja negatiivsete vastuste osakaalu vahe protsendipunktides. ' + KINDL_MARKUS },
 
     { nr: '15', unitChip: '% SKP-st', kind: 'col', unit: '%', head: 'level',
@@ -1959,7 +1946,7 @@ function koostaVordlus(V, META) {
       src: 'Eurostat sts_inpr_m', url: EUSTAT('sts_inpr_m'), note: 'Töötlev tööstus (C), kalendaarselt korrigeeritud.' },
     { nr: '33', unitChip: '% tootmisvõimsusest', kind: 'lines', unit: '%', head: 'vrd',
       F: { Q: riigid((g) => alates(S('voimsus_q_' + g), ALGUS)), A: riigid((g) => qKesk(S('voimsus_q_' + g)), { note: 'Aasta väärtus on kvartalite keskmine.' }) },
-      src: 'Eurostat teibs070', url: EUSTAT('teibs070'), note: 'Sesoonselt korrigeeritud. Eesti kvartalid, mida Eurostat pole veel avaldanud, on Statistikaameti tööstusbaromeetrist (BAR03).' },
+      src: 'Eurostat ei_bsin_q_r2', url: EUSTAT('ei_bsin_q_r2'), note: 'Sesoonselt korrigeeritud.' },
     { nr: '20', nimi: 'Jaekaubanduse mahuindeks', unitChip: '%, aasta varem', kind: 'lines', unit: '%', head: 'vrd', pm: true, F: indeksF('jae_m_'),
       src: 'Eurostat sts_trtu_m', url: EUSTAT('sts_trtu_m'), note: 'Jaekaubandus ilma mootorsõidukiteta (G47), püsivhindades, kalendaarselt korrigeeritud.' },
     { nr: '29', unitChip: '%, aasta varem', kind: 'lines', unit: '%', head: 'vrd', pm: true,
@@ -1977,7 +1964,7 @@ function koostaVordlus(V, META) {
            Q: riigid((g) => alates(koonda(S('esi_m_' + g), kvKey, 3, (v) => r1(mean(v))), ALGUS), { note: 'Kvartali kuude keskmine.' }),
            A: riigid((g) => koonda(S('esi_m_' + g), aKey, 12, (v) => r1(mean(v))), { note: 'Aasta kuude keskmine. Poolikut aastat ei näidata.' }) },
       src: 'Eurostat ei_bssi_m_r2', url: EUSTAT('ei_bssi_m_r2'),
-      note: 'Sesoonselt korrigeeritud. Iga riigi indikaator on mõõdetud tema enda pikaajalise keskmise suhtes. Eesti kohta on siin ainult Eurostati andmed; hilisemad kuud Statistikaameti konjunktuuribaromeetrite põhjal on vaates „Eesti majanduse graafikud“.' },
+      note: 'Sesoonselt korrigeeritud. Iga riigi indikaator on mõõdetud tema enda pikaajalise keskmise suhtes.' },
     { nr: '6', nimi: 'Välismaiste otseinvesteeringute positsioon', unitChip: '% SKP-st', kind: 'lines', unit: '%', head: 'vrd',
       F: { Q: riigid((g) => alates(fdiSkp(g), ALGUS)), A: riigid((g) => q4(fdiSkp(g)), { note: 'IV kvartali lõpu positsioon.' }) },
       src: 'Eurostat bop_iip6_q, namq_10_gdp', url: EUSTAT('bop_iip6_q'),
@@ -2215,10 +2202,9 @@ function koostaKokkuvote(D, kasitsi) {
     if (thi.v > 4) { skoor -= 1; n++; }
   }
   // Kindlustunne
-  const esiA = last(S('esi_m')), esiH = last(S('esi_m_hinnang'));
-  const esi = esiH && (!esiA || esiH.p > esiA.p) ? esiH : esiA;
+  const esi = last(S('esi_m'));
   if (esi) {
-    laused.push(`Majandususaldus on ${esi.v < 97 ? 'endiselt selgelt alla pikaajalise keskmise' : esi.v < 100 ? 'pikaajalisest keskmisest veidi madalam' : esi.v < 103 ? 'pikaajalise keskmise lähedal' : 'pikaajalisest keskmisest kõrgem'} (${kuu(esi.p)} ${pr(esi.v)} punkti${esi === esiH ? ', Statistikaameti baromeetrite põhjal' : ''}).`);
+    laused.push(`Majandususaldus on ${esi.v < 97 ? 'endiselt selgelt alla pikaajalise keskmise' : esi.v < 100 ? 'pikaajalisest keskmisest veidi madalam' : esi.v < 103 ? 'pikaajalise keskmise lähedal' : 'pikaajalisest keskmisest kõrgem'} (${kuu(esi.p)} ${pr(esi.v)} punkti).`);
     skoor += esi.v < 97 ? -1 : esi.v >= 100 ? 1 : 0; n++;
   }
   // Üldhinnang signaalide põhjal
@@ -2246,10 +2232,7 @@ function koostaUlevaade(D) {
   const skpR = skpRida(S), skpX = skpR.periods.slice(), skpY = skpR.values.slice(), kiirN = skpR.n;
   const skp = skpY.length ? { p: skpX.at(-1), v: skpY.at(-1), v0: skpY.at(-2), p0: skpX.at(-2), kiir: kiirN > 0, korr: skpR.korr(skpX.at(-1)) } : null;
   const eksY = aastaga(S('kaup_m')), jaeY = aastaga(S('jaem_m_idx')), regY = aastaga(S('regtootud_m'));
-  const esiA = viim(S('esi_m')), esiH = viim(S('esi_m_hinnang'));
-  const esi = esiH && (!esiA || esiH.p > esiA.p) ? { ...esiH, hinnang: true } : esiA;
-  // Aastataguse võrdluse jaoks: teadaolevad väärtused ja nende järel hinnangud (indexOf eelistab teadaolevat)
-  const esiK = { periods: S('esi_m').periods.concat(S('esi_m_hinnang').periods), values: S('esi_m').values.concat(S('esi_m_hinnang').values) };
+  const esi = viim(S('esi_m'));
   const tootus = viim(S('tootus_q')), palk = viim(S('palk_q_lvl')), vabad = viim(S('tk_vabad_m'));
   return { skp, skpX, skpY, kiirN,
     too: viim(S('tootlev_m_yoy')), eks: viim(eksY), eksSaba: saba(eksY, 24), jae: viim(jaeY),
@@ -2259,7 +2242,7 @@ function koostaUlevaade(D) {
     tootus, tootusAasta: aastaTagasi(S('tootus_q'), tootus && tootus.p),
     palk, palkAasta: aastaTagasi(S('palk_q_lvl'), palk && palk.p), palkA: viim(S('palk_q_yoy')),
     vabad, vabadAasta: aastaTagasi(S('tk_vabad_m'), vabad && vabad.p),
-    esi, esiAasta: aastaTagasi(esiK, esi && esi.p), elekter: elektriPaev(D.elekter_paev), sadamad: D.sadamad_kiire || null,
+    esi, esiAasta: aastaTagasi(S('esi_m'), esi && esi.p), elekter: elektriPaev(D.elekter_paev), sadamad: D.sadamad_kiire || null,
     korter: viim(S('kv_korter_med_eesti_q')), korterAasta: aastaTagasi(S('kv_korter_med_eesti_q'), (viim(S('kv_korter_med_eesti_q')) || {}).p) };
 }
 // Eesti elektri börsihinna päeva keskmine: tänane, kui see on failis, muidu viimane varasem päev
@@ -2366,7 +2349,7 @@ function buildUlevaade() {
   if (u.esi) {
     const m = el('section', 'ul-kaart ul-moodik');
     m.setAttribute('aria-label', `Majandususaldus ${silt(u.esi.p)}: ${f1(u.esi.v)} punkti, pikaajaline keskmine on 100.`);
-    m.innerHTML = `<p class="ul-silt">Majandususaldus · ${esc(silt(u.esi.p))}${u.esi.hinnang ? ' (Statistikaamet)' : ''}</p>
+    m.innerHTML = `<p class="ul-silt">Majandususaldus · ${esc(silt(u.esi.p))}</p>
       <div class="mk">${moodik(u.esi.v)}<div class="mv">${f1(u.esi.v)}</div></div>
       <div class="mt"><p>Pikaajaline keskmine on 100. ${u.esi.v >= 100 ? 'Kindlustunne on keskmisest kõrgem.' : 'Kindlustunne on keskmisest madalam.'}</p>
       <p class="ul-meta">Euroopa Komisjoni koondnäitaja ettevõtjate ja tarbijate küsitlustest tööstuses, teeninduses, jaekaubanduses ja ehituses.</p></div>`;
@@ -2707,11 +2690,7 @@ function mpInitControls() {
     b.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = sts[(i + (e.key === 'ArrowRight' ? 1 : sts.length - 1)) % sts.length]; n.focus(); n.click(); e.preventDefault(); } });
   });
   const upd_ = new Date(MP.uuendatud * 1000);
-  const esiH = MP.esi_hinnatud;
-  const mmyy = (s) => s.slice(5, 7) + '/' + s.slice(0, 4);
-  document.getElementById('mp-stamp').innerHTML = `Andmed uuendatud: ${upd_.toLocaleDateString('et-EE')} ${upd_.toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' })}` +
-    (esiH.length ? `<br>Majandususaldus hinnatud: ${mmyy(esiH[0][0])}–${mmyy(esiH.at(-1)[0])}` : '') +
-    ((MP.icu_bar03 || []).length ? `<br>Tootmisvõimsused Statistikaameti tabelist BAR03: alates ${['I','II','III','IV'][(+MP.icu_bar03[0].slice(5, 7) - 1) / 3]} kv ${MP.icu_bar03[0].slice(0, 4)}` : '');
+  document.getElementById('mp-stamp').innerHTML = `Andmed uuendatud: ${upd_.toLocaleDateString('et-EE')} ${upd_.toLocaleTimeString('et-EE', { hour: '2-digit', minute: '2-digit' })}`;
 }
 
 function mpDispose() { mpCharts.forEach((c) => c.dispose()); mpCharts = []; }

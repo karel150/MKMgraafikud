@@ -19,7 +19,7 @@ source("R/vordlus.R", encoding = "UTF-8")
 source("R/taie.R", encoding = "UTF-8")
 source("R/prognoosid.R", encoding = "UTF-8")
 
-# ---- 1. Majandusplaaniindeks (sinu metoodika, sh ESI hinnang) ----------------
+# ---- 1. Majandusplaaniindeks (sinu metoodika) ----------------
 message("== Majandusplaaniindeks ==")
 mp <- new.env()
 mp_ok <- tryCatch({
@@ -29,13 +29,10 @@ mp_ok <- tryCatch({
   hoiata("Majandusplaaniindeks: arvutus ebaõnnestus (", conditionMessage(e), "). Jäetakse alles eelmine versioon.")
   FALSE
 })
-esi_kuu <- if (mp_ok && !is.null(mp$esi)) as.data.frame(mp$esi$kuu) else NULL
-# Tootmisvõimsuse rakendatuse kvartalid Statistikaameti baromeetrist (hooajaliselt korrigeeritud)
-icu_kv  <- if (mp_ok && !is.null(mp$icu_bar03)) as.data.frame(mp$icu_bar03) else NULL
 
 # ---- 2. Eesti majanduse näitajad --------------------------------------------
 message("== Majandusnäitajad ==")
-naitajad <- koosta_naitajad(esi_kuu, icu_kv)
+naitajad <- koosta_naitajad()
 # Muudatuste logi tuleb teha enne kirjutamist: võrdluseks on vaja veel eelmist faili
 tryCatch(logi_muudatused(naitajad),
          error = function(e) hoiata("Muudatuste logi: ", conditionMessage(e)))
@@ -58,7 +55,7 @@ tryCatch(kirjuta_json(koosta_prognoosid(), "prognoosid.json"),
 
 # ---- 4. Rahvusvaheline võrdlus (Eurostat) ---------------------------------------
 message("== Rahvusvaheline võrdlus ==")
-tryCatch(kirjuta_json(koosta_vordlus(icu_kv), "vordlus.json"),
+tryCatch(kirjuta_json(koosta_vordlus(), "vordlus.json"),
          error = function(e) hoiata("Rahvusvaheline võrdlus: ", conditionMessage(e), ". Jäetakse alles eelmine versioon."))
 
 # ---- 5. Teiste asutuste ülevaated (käsitsi uuendatav nimekiri) -----------------
