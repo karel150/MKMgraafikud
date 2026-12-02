@@ -1,0 +1,28 @@
+name: ajutine-uuring
+on:
+  push:
+    branches: [ajutine-uuring]
+jobs:
+  uuri:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          python3 - <<'P'
+          import json, urllib.request
+          B="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
+          def q(ds, par):
+            u=B+ds+"?format=JSON&lang=EN&geo=EE&sinceTimePeriod=2025-01&"+par
+            try: d=json.load(urllib.request.urlopen(u, timeout=120))
+            except Exception as e: print('TUL', ds, par, 'VIGA', e); return
+            t=d['dimension']['time']['category']['index']; inv={v:k for k,v in t.items()}
+            vals={int(k):v for k,v in d['value'].items()}
+            # viimane positsioon ajas (aeg on viimane dimensioon)
+            n=len(t); last=sorted(vals)[-6:]
+            print('TUL', ds, par, 'uuendatud', d.get('updated'), [(inv[p % n], round(vals[p],1)) for p in last])
+          for i in ("BS-ESI-I","BS-ICI-BAL","BS-SCI-BAL","BS-CSMCI-BAL","BS-RCI-BAL","BS-CCI-BAL","BS-EEI-I"):
+            q("ei_bssi_m_r2", f"indic={i}&s_adj=SA&freq=M")
+          q("ei_bsin_q_r2", "indic=BS-ICU-PC&s_adj=SA&freq=Q")
+          q("ei_bsin_q_r2", "indic=BS-ICU-PC&s_adj=NSA&freq=Q")
+          q("teibs070", "")
+          q("ei_bsin_m_r2", "indic=BS-IOB&s_adj=SA&freq=M")
+          P
