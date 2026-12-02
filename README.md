@@ -139,12 +139,15 @@ kaart 56b PPS-taset ajas.
 ## Tootlikkus: TFP ja tegevusalad
 
 * **Näitaja 52, kogutootlikkus (TFP)**: Euroopa Komisjoni AMECO muutuja `ZVGDF` (kogu majandus,
-  2020 = 100), laaditakse DBnomicsi API kaudu (`api.db.nomics.world/v22/series/AMECO/ZVGDF`, võtit
-  pole vaja). Komisjoni prognoosiaastaid ei võeta: alles jäävad aastad enne jooksvat aastat.
+  2020 = 100). Laaditakse komisjoni ametlikust levitusliidesest (Redisstat,
+  `webgate.ec.europa.eu/ecfin/redisstat/api/dissemination/statistics/1.0/data/AMECO_CHAPTER08-02`,
+  JSON-stat, võtit pole vaja). Andmestik on AMECO peatükk 8.2 ja muutuja kood on dimensioonis `ITEM`;
+  muutuja ja andmestiku vastavus on `R/abi.R` muutujas `AMECO_ANDMESTIKUD`. Vana AMECO liides
+  suletakse 2026. aasta novembris, DBnomicsi koopia oli aeglane. Komisjoni prognoosiaastaid ei võeta: alles jäävad aastad enne jooksvat aastat.
   Graafikute lehel on Eesti ja EL-27, võrdluslehel ka naaberriigid.
-  AMECO uueneb kaks korda aastas ja DBnomics on vahel aeglane, seega päritakse TFP-d kord nädalas:
+  AMECO uueneb kaks korda aastas, seega päritakse TFP-d kord nädalas:
   kolmapäeviti või siis, kui viimasest katsest (`naitajad.json` väli `tfp_uuendatud`, ka ebaõnnestunud
-  katse) on möödas vähemalt 7 päeva. Nii tuleb DBnomicsi tõrke korral hoiatus kõige rohkem kord nädalas. Ooteaeg on 120 s, `AMECO_ALATI=1` sunnib uuendama.
+  katse) on möödas vähemalt 7 päeva. Nii tuleb tõrke korral hoiatus kõige rohkem kord nädalas. `AMECO_ALATI=1` sunnib uuendama.
 * **Näitaja 53, tootlikkus tegevusalati**: lisandväärtus töötatud tunni kohta, 2015 = 100.
   Mahu muutus tuleb Eurostati andmestikust `nama_10_a10` (B1G, `CLV_PCH_PRE`) ja tunnid andmestikust
   `nama_10_a10_e` (EMP_DC, `THS_HW`). Aheldatud mahu aastamuutus ei sõltu Eurostati baasaastast.
