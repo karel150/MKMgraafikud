@@ -1000,7 +1000,7 @@ ameco_seeriad <- local({
 # vähemalt 7 päeva; naitajad.json väli kinnisvara_uuendatud). KINNISVARA_ALATI=1 sunnib uuendama.
 KV_API <- "https://statistika.kataster.ee/api/tehingud/hinnad"
 # Tõsta, kui päringute seadistus muutub: siis uuendatakse kohe, mitte alles järgmisel uuenduspäeval
-KV_VERSIOON <- 3L
+KV_VERSIOON <- 4L
 KV_ALGUS <- 2015L
 # Piirkonnad: nimi -> päringu parameetrid (piirkondId 1 = Eesti, 2 = Eesti ilma Tallinnata)
 KV_PIIRKONNAD <- list(
@@ -1083,7 +1083,10 @@ kinnisvara_andmed <- function() {
       osad <- lapply(vahemikud, function(p) {
         mk <- kv_paring(p, mkk, vahemik = TRUE)
         mk$nimi <- unname(KV_MAAKONNAD[mk$geo])
-        list(periood = p, read = mk[!is.na(mk$nimi), c("nimi", "arv", "med")])
+        # Kogu Eesti sama perioodi kohta (võrdluseks lehel); tõrge ei riku maakondade ridu
+        ee <- tryCatch({ e <- kv_paring(p, KV_PIIRKONNAD$eesti, vahemik = TRUE); list(arv = e$arv[1], med = e$med[1]) },
+                       error = function(e) { message("Kinnisvara, Eesti kokku ", p, ": ", conditionMessage(e)); NULL })
+        c(list(periood = p, read = mk[!is.na(mk$nimi), c("nimi", "arv", "med")]), if (!is.null(ee)) list(eesti = ee))
       })
       c(osad$A, list(perioodid = osad))
     }, error = function(e) e)

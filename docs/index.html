@@ -212,6 +212,9 @@ footer a { color: var(--muted); }
 .reg-kaart { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 8px 24px; padding: 16px 20px 18px; }
 .reg-kaart .reg-map { width: 100%; aspect-ratio: 3 / 2; align-self: center; }
 .reg-chips, .reg-note { padding-left: 0; }
+.reg-ee { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.reg-ee .reg-ee-n { color: var(--fg); font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 2px; }
+.reg-ee .reg-ee-t { margin-left: 8px; }
 .card .reg-note { padding: 0 20px 12px; }
 .reg-kaart .reg-tulbad { height: 460px; }
 @media (max-width: 860px) { .reg-kaart { grid-template-columns: 1fr; } .reg-kaart .reg-tulbad { height: 420px; } }
@@ -1154,8 +1157,10 @@ async function buildRegionaalne() {
     if (a.slice(0, 4) === b.slice(0, 4) && +b.slice(4) - +a.slice(4) === 2 && (+a.slice(4) - 1) % 3 === 0) return silt(a.slice(0, 4) + 'Q' + ((+a.slice(4) + 2) / 3)) + ' kv';
     return `${kuu(a)}–${kuu(b)}`; };
   const NIMED = { M: 'Kuu', Q: 'Kvartal', A: '12 kuud' };
-  let valitud = PER.A ? 'A' : Object.keys(PER)[0], per = '', andmed = [], olemas = [], min = 0, max = 1;
+  let valitud = PER.A ? 'A' : Object.keys(PER)[0], per = '', andmed = [], olemas = [], min = 0, max = 1, ee = null;
   const arvuta = () => { const v = PER[valitud]; per = perSilt(v.periood);
+    // Kogu Eesti sama perioodi mediaan (vanemas failis puudub)
+    ee = v.eesti && v.eesti.med != null ? { value: Math.round(v.eesti.med), arv: v.eesti.arv } : null;
     andmed = v.read.map((r) => ({ name: r.nimi, value: r.med == null ? null : Math.round(r.med), arv: r.arv }));
     olemas = andmed.filter((d) => d.value != null).sort((a, b) => b.value - a.value);
     min = olemas.length ? olemas.at(-1).value : 0; max = olemas.length ? olemas[0].value : 1; };
@@ -1170,12 +1175,16 @@ async function buildRegionaalne() {
   head.append(el('div', 'card-title', '<h3>Korteri ruutmeetri hind maakondades</h3>'));
   const kiibid = el('div', 'chips reg-chips');
   head.append(kiibid);
+  const eeRida = el('p', 'reg-ee');
+  head.append(eeRida);
   kaart.append(head);
   const sisu = el('div', 'reg-kaart');
   const kaartDom = el('div', 'reg-map'), tulbadDom = el('div', 'reg-tulbad');
   kaartDom.setAttribute('role', 'img');
   const silte = () => { kiibid.innerHTML = `<span class="chip">mediaanhind, eurot ruutmeetri kohta</span><span class="chip">${esc(per)}</span>`;
-    kaartDom.setAttribute('aria-label', `Eesti kaart: korteri mediaanhind maakonniti, ${per}. ` + olemas.map((d) => `${d.name} ${d.value} €/m²`).join(', ') + '.'); };
+    eeRida.hidden = !ee;
+    eeRida.innerHTML = ee ? `<span class="reg-ee-n">${nf(0).format(ee.value)}</span> €/m² <span class="reg-ee-t">Eesti kokku, ${esc(per)}${ee.arv != null ? `, ${nf(0).format(ee.arv)} tehingut` : ''}</span>` : '';
+    kaartDom.setAttribute('aria-label', `Eesti kaart: korteri mediaanhind maakonniti, ${per}. ` + (ee ? `Eesti kokku ${ee.value} €/m². ` : '') + olemas.map((d) => `${d.name} ${d.value} €/m²`).join(', ') + '.'); };
   silte();
   tulbadDom.setAttribute('aria-hidden', 'true');
   sisu.append(kaartDom, tulbadDom);
@@ -1184,10 +1193,13 @@ async function buildRegionaalne() {
   kaart.append(el('div', 'card-foot', '<span>Allikas: <a href="https://statistika.kataster.ee/kinnisvara/" target="_blank" rel="noopener">Maa- ja Ruumiamet, tehingute andmebaas</a></span>'));
   root.append(kaart);
   const vf = (v) => (v == null ? 'andmed puuduvad' : nf(0).format(v) + ' €/m²');
+  // Võrdlus Eesti mediaaniga kohtspikris
+  const vsEe = (v) => (ee && v != null && ee.value ? `<br><span style="color:var(--muted)">Eesti kokku ${nf(0).format(ee.value)} €/m² (${v >= ee.value ? '+' : '−'}${nf(0).format(Math.abs(Math.round((v / ee.value - 1) * 100)))}%)</span>` : '');
   charts.regionaalne.push({ dom: kaartDom, inst: null, opt: () => { const t = T(), lai = kaartDom.clientWidth > 520;
     return { animation: false, textStyle: { fontFamily: t.font },
       tooltip: { trigger: 'item', backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
-        formatter: (p) => `<b>${esc(p.name)} maakond</b><br>${vf(p.value == null || isNaN(p.value) ? null : p.value)}${p.data && p.data.arv != null ? `<br>${nf(0).format(p.data.arv)} tehingut` : ''}` },
+        formatter: (p) => { const v = p.value == null || isNaN(p.value) ? null : p.value;
+          return `<b>${esc(p.name)} maakond</b><br>${vf(v)}${p.data && p.data.arv != null ? `<br>${nf(0).format(p.data.arv)} tehingut` : ''}${vsEe(v)}`; } },
       visualMap: { type: 'continuous', min, max, left: 0, top: 0, itemHeight: 70, itemWidth: 9, show: kaartDom.clientWidth > 520, // kitsal ekraanil näitavad väärtusi tulbad
         calculable: false, text: [nf(0).format(max) + ' €/m²', nf(0).format(min)],
         textStyle: { color: t.muted, fontSize: 11 }, inRange: { color: [segaVarv(t.surface, t.s1, 0.12), t.s1] }, outOfRange: { color: t.grid } },
@@ -1200,13 +1212,17 @@ async function buildRegionaalne() {
           rich: { n: { fontSize: 10, lineHeight: 13 }, v: { fontSize: lai ? 12 : 11, fontWeight: 700, lineHeight: 15 } } },
         data: andmed.map((d) => ({ ...d, label: { color: d.value != null && max > min && (d.value - min) / (max - min) > 0.7 ? '#fff' : t.fg } })) }] }; } });
   charts.regionaalne.push({ dom: tulbadDom, inst: null, opt: () => { const t = T();
-    return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 8, right: 48, top: 6, bottom: 6, containLabel: true },
+    return { animation: false, textStyle: { fontFamily: t.font }, grid: { left: 8, right: 48, top: ee ? 24 : 6, bottom: 6, containLabel: true },
       tooltip: { trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(128,140,160,.12)' } }, backgroundColor: t.surface, borderColor: t.line, textStyle: { color: t.fg, fontSize: 12 },
-        formatter: (ps) => { const d = olemas[ps[0].dataIndex]; return `<b>${esc(d.name)} maakond</b><br>${vf(d.value)}<br>${nf(0).format(d.arv)} tehingut`; } },
+        formatter: (ps) => { const d = olemas[ps[0].dataIndex]; return `<b>${esc(d.name)} maakond</b><br>${vf(d.value)}<br>${nf(0).format(d.arv)} tehingut${vsEe(d.value)}`; } },
       xAxis: { type: 'value', min: 0, splitLine: { lineStyle: { color: t.grid } }, axisLabel: { color: t.muted, fontSize: 11, hideOverlap: true, formatter: (v) => nf(0).format(v) } },
       yAxis: { type: 'category', inverse: true, data: olemas.map((d) => d.name), axisTick: { show: false }, axisLine: { lineStyle: { color: t.line } }, axisLabel: { color: t.muted, fontSize: 12 } },
       series: [{ type: 'bar', barCategoryGap: '28%', data: olemas.map((d) => d.value), itemStyle: { color: t.s1 },
-        label: { show: true, position: 'right', distance: 4, color: t.fg, fontSize: 11, formatter: (p) => nf(0).format(p.value) } }] }; } });
+        label: { show: true, position: 'right', distance: 4, color: t.fg, fontSize: 11, formatter: (p) => nf(0).format(p.value) },
+        // Eesti kokku võrdlusjoonena
+        markLine: ee ? { silent: true, symbol: 'none', z: 1, lineStyle: { color: t.muted, type: 'dashed', width: 1 },
+          label: { show: true, position: 'start', distance: 4, color: t.fg, fontSize: 11, fontWeight: 600, formatter: `Eesti ${nf(0).format(ee.value)}` },
+          data: [{ xAxis: ee.value }] } : undefined }] }; } });
   const nupud = [...bar.querySelectorAll('button[data-p]')];
   const vali = (k) => { if (k === valitud || !PER[k]) return; valitud = k; arvuta(); silte();
     nupud.forEach((n) => { const on = n.dataset.p === k; n.setAttribute('aria-checked', on); n.tabIndex = on ? 0 : -1; if (on) n.focus(); });
