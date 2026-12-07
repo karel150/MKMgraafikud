@@ -13,8 +13,18 @@ NAITAJA <- "Näitaja"
 koosta_naitajad <- function() {
   vana <- loe_json("naitajad.json")$seeriad
   tul  <- list()
+  # Allika vahetus: seeria, mille allikas muutus, võrreldakse ainult sama allika eelmise reaga
+  # (muidu võib uue allika lühem rida jääda kontrollis vana allika rea taha kinni). Silt
+  # salvestatakse faili väljale "allikad"; silti muutes tehakse vahetus üks kord.
+  ALLIKAD <- c(tootl_q = "eurostat", tootl_a = "eurostat")
+  vanad_allikad <- loe_json("naitajad.json")$allikad
   lisa <- function(nimi, f, vahemik = c(-Inf, Inf)) {
-    r <- turvaliselt(nimi, f, vana[[nimi]], vahemik)
+    v <- vana[[nimi]]
+    if (!is.na(ALLIKAD[nimi]) && !identical(vanad_allikad[[nimi]], unname(ALLIKAD[nimi]))) {
+      message(nimi, ": allikas vahetus (", ALLIKAD[nimi], "), eelmise reaga ei võrrelda")
+      v <- NULL
+    }
+    r <- turvaliselt(nimi, f, v, vahemik)
     tul[[nimi]] <<- r
   }
   # Mitu seeriat ühest päringust: päring tehakse üks kord, jagatakse osadeks
@@ -134,14 +144,21 @@ koosta_naitajad <- function() {
   lisa("kaup_m",   function() { d <- vkk(); d <- d[d$FLOW == "EXP", ];    seeria(d$TIME, d$value / 1e6) }, c(10, 1e5))
   lisa("kaupEE_m", function() { d <- vkk(); d <- d[d$FLOW == "EXP_EE", ]; seeria(d$TIME, d$value / 1e6) }, c(10, 1e5))
 
-  # ---- Tootlikkus ja tööjõu ühikukulu (RAL0013) ------------------------------
+  # ---- Tööjõu tootlikkuse reaalkasv (Eurostat) --------------------------------
+  # Töötatud tunni (RLPR_HW) ja hõivatu (RLPR_PER) kohta, muutus aasta varem. Kvartal
+  # sesoonselt ja kalendrimõjudest korrigeeritud (SCA); sama allikas, mida kasutab võrdlusleht.
+  for (k in list(c("tootl", "RLPR_HW"), c("tootl_hoiv", "RLPR_PER"))) local({
+    nimi <- k[1]; nait <- k[2]
+    lisa(paste0(nimi, "_q"), function() eurostat_seeria("namq_10_lp_ulc", list(geo = "EE", freq = "Q", na_item = nait, unit = "PCH_SM", s_adj = "SCA")), YOY)
+    lisa(paste0(nimi, "_a"), function() eurostat_seeria("nama_10_lp_ulc", list(geo = "EE", freq = "A", na_item = nait, unit = "PCH_PRE")), YOY)
+  })
+
+  # ---- Tööjõu ühikukulu (RAL0013) ----------------------------------------------
   # Suhtarv: 2 = tootlikkus töötatud tunni kohta, 3 = tööjõu ühikukulu
   # Näitaja: 2 = nominaal, 6 = reaal (aasta varem); 4 = nominaal SA, 8 = reaal SA
   ral <- mitu(function() px_paring("RAL0013",
     valik("Suhtarv", c("2", "3")), valik("Aasta", "*"), valik("Kvartal", c("1", RN)), valik(NAITAJA, c("2", "4", "6", "8"))))
   rl <- function(suhe, n) { d <- ral(); d[d$Suhtarv == suhe & d[[NAITAJA]] == n, ] }
-  lisa("tootl_q", function() { d <- kv(rl("2", "8")); seeria(per_q(d$Aasta, d$Kvartal), d$value) }, YOY)
-  lisa("tootl_a", function() { d <- aa(rl("2", "6")); seeria(d$Aasta, d$value) }, YOY)
   lisa("ulc_nom_q",  function() { d <- kv(rl("3", "4")); seeria(per_q(d$Aasta, d$Kvartal), d$value) }, YOY)
   lisa("ulc_real_q", function() { d <- kv(rl("3", "8")); seeria(per_q(d$Aasta, d$Kvartal), d$value) }, YOY)
   lisa("ulc_nom_a",  function() { d <- aa(rl("3", "2")); seeria(d$Aasta, d$value) }, YOY)
@@ -539,6 +556,9 @@ koosta_naitajad <- function() {
     sadamad_uuendatud = sadamad_uuendatud,
     tfp_uuendatud = tfp_uuendatud,
     borsi_viimane = borsi_viimane,
+    # silt kirjutatakse alles siis, kui uue allika rida tegelikult kasutusele võeti
+    allikad = setNames(lapply(names(ALLIKAD), function(n)
+      if (identical(tul[[n]]$staatus, "uuendatud")) unname(ALLIKAD[n]) else vanad_allikad[[n]]), names(ALLIKAD)),
     seeriad   = lapply(tul, function(r) seeria_json(r$seeria)),
     staatus   = lapply(tul, function(r) list(
       staatus = r$staatus,
