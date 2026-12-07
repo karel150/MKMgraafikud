@@ -127,6 +127,17 @@ Kaart 54b jagab Eesti netoimpordi kategooriatesse (`AUTOMATISEERIMINE_GRUPID`, k
 protsendina sama aasta SKP-st (kvartalite summa, `namq_10_gdp` jooksevhindades). Kõik viis riiki päritakse
 Comextist ühe päringuga. EL-27 koondit ei näidata, sest selle `WORLD` hõlmab liidusisest kaubavahetust.
 
+## Lennu- ja laevareisijad (näitajad 64, 65)
+
+* **64 lennureisijad** (`lennureisijad_m`, tuhat kuus): Eurostat `avia_paoc`, `geo=EE`, `tra_meas=PAS_CRD`
+  (veetud reisijad, saabunud + lahkunud), `tra_cov=TOTAL`, `schedule=TOTAL` – kõik Eesti lennujaamad.
+  Statistikaameti `TS205` on paar kuud värskem, aga ainult Tallinna lennujaama kohta, alates 2024 ja
+  teise mõõdikuga (sõitjad pardal), seega ridu ei liideta.
+* **65 laevareisijad** (`laevareisijad_q`, tuhat kvartalis): Eurostat `mar_pa_qm`, `rep_mar=EE`,
+  `direct=TOTAL`, `tra_cov=TOTAL` – Eesti sadamates peale ja maha läinud reisijad, ristluse reisijateta.
+  Statistikaametil laevareisijate kuu- ega kvartalitabelit pole; Eurostati viide on umbes kaks kvartalit.
+* Lehel on kvartal ja aasta kuude/kvartalite summa (ainult täis perioodid).
+
 ## Erasektori teadus- ja arendustegevus (näitajad 60–63)
 
 Erasektor = ettevõtlussektor (BES) + kasumitaotluseta erasektor (PNP); sektorite väärtused
