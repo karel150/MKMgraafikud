@@ -1099,6 +1099,79 @@ kinnisvara_andmed <- function() {
   tul
 }
 
+# ---- Nasdaq Tallinn: OMX Tallinna indeks ja turukapitalisatsioon ----------------
+# Nasdaq Baltic statistikalehe liidesed (võtit pole vaja). Indeks: graafikulehe JSON
+# (filter=1 on kohustuslik, muidu antakse vaikimisi indeks). Kapitalisatsioon: XLSX
+# väärtpaberite kaupa ühe kuupäeva seisuga (leht "TLN"), aktsiad liidetakse kokku.
+NASDAQ_B  <- "https://nasdaqbaltic.com/statistics/en/"
+NASDAQ_UA <- httr::user_agent("Mozilla/5.0 (MKM majandusnaitajate toolaud)")
+# Päevased sulgemisväärtused: data.frame(kuupaev, vaartus), igast päevast viimane
+nasdaq_indeks <- function(kood = "OMXTGI", algus = "2000-01-01") {
+  aja_kontroll("Nasdaq indeks")
+  url <- paste0(NASDAQ_B, "charts/charts_data_json?filter=1&indexes%5B%5D=", kood,
+                "&start=", algus, "&end=", format(Sys.Date()))
+  v <- httr::GET(url, NASDAQ_UA, httr::timeout(60))
+  if (httr::status_code(v) != 200) stop("Nasdaq indeks: HTTP ", httr::status_code(v))
+  j <- fromJSON(content(v, as = "text", encoding = "UTF-8"), simplifyVector = FALSE)
+  ch <- Filter(function(x) identical(x$id, kood), j$data$charts)
+  if (!length(ch) || !length(ch[[1]]$data)) stop("Nasdaq indeks: ", kood, " puudub vastuses.")
+  r <- ch[[1]]$data
+  d <- data.frame(kuupaev = as.Date(as.POSIXct(vapply(r, function(x) as.numeric(x[[1]]), 0) / 1000,
+                                               origin = "1970-01-01", tz = "Europe/Tallinn"), tz = "Europe/Tallinn"),
+                  vaartus = vapply(r, function(x) as.numeric(x[[2]]), 0))
+  d <- d[!is.na(d$vaartus), ]
+  d <- d[!duplicated(d$kuupaev, fromLast = TRUE), ]
+  d[order(d$kuupaev), ]
+}
+# Tallinna börsi aktsiate turukapitalisatsioon (mld €) viimase kauplemispäeva seisuga,
+# mis ei ole hilisem kui `kuupaev`. Tagastab list(kuupaev, kokku, reguleeritud, first_north).
+nasdaq_kapitalisatsioon <- function(kuupaev) {
+  aja_kontroll("Nasdaq kapitalisatsioon")
+  k <- format(as.Date(kuupaev))
+  fail <- tempfile(fileext = ".xlsx"); on.exit(unlink(fail))
+  v <- httr::GET(paste0(NASDAQ_B, "capitalization?download=1&start=", k, "&end=", k),
+                 NASDAQ_UA, httr::timeout(60), httr::write_disk(fail, overwrite = TRUE))
+  if (httr::status_code(v) != 200) stop("Nasdaq kapitalisatsioon ", k, ": HTTP ", httr::status_code(v))
+  t <- suppressMessages(readxl::read_excel(fail, sheet = "TLN", col_names = FALSE, col_types = "text"))
+  if (nrow(t) < 2 || ncol(t) < 6) stop("Nasdaq kapitalisatsioon ", k, ": ootamatu failivorm.")
+  # 1. rida on päis: 5. ja 6. veerg on kuupäevad (eelmine ja valitud kauplemispäev)
+  paev <- suppressWarnings(as.Date(as.numeric(t[[6]][1]), origin = "1899-12-30"))
+  if (is.na(paev)) paev <- suppressWarnings(as.Date(as.character(t[[6]][1])))
+  t <- t[-1, ]
+  seg <- as.character(t[[1]]); turg <- as.character(t[[4]]); vaart <- suppressWarnings(as.numeric(t[[6]]))
+  ok <- turg == "TLN" & grepl("share", seg, ignore.case = TRUE) & !is.na(vaart)
+  if (!any(ok)) stop("Nasdaq kapitalisatsioon ", k, ": aktsiaid ei leitud.")
+  fn <- grepl("first north", seg, ignore.case = TRUE)
+  list(kuupaev = paev, kokku = sum(vaart[ok]) / 1e9,
+       reguleeritud = sum(vaart[ok & !fn]) / 1e9, first_north = sum(vaart[ok & fn]) / 1e9)
+}
+# Kuulõpu kapitalisatsioon (mld €). Lõppenud kuud võetakse eelmisest failist; päritakse puuduvad
+# kuud (ajaeelarve piires, esimesel korral täitub ajalugu mitme päeva jooksul), eelmine kuu
+# alati uuesti ja jooksev kuu viimase päeva seisuga.
+NASDAQ_KAP_EELARVE_S <- 180
+nasdaq_kap_kuud <- function(vana = NULL, alates = ALGUS - 1) {
+  kuud <- seq(as.Date(sprintf("%d-01-01", alates)), as.Date(format(Sys.Date(), "%Y-%m-01")), by = "month")
+  kood <- format(kuud, "%YM%m")
+  lopp <- c(kuud[-1] - 1, Sys.Date())                       # kuu viimane päev (jooksval kuul täna)
+  olemas <- if (!is.null(vana) && length(vana$periods)) setNames(vana$values, vana$periods) else numeric()
+  uuesti <- tail(kood, 2)                                    # eelmine ja jooksev kuu
+  puudu <- setdiff(which(!(kood %in% names(olemas))), which(kood %in% uuesti))
+  vaja <- c(which(kood %in% uuesti), rev(puudu))             # uuemad kuud enne vanemaid
+  t0 <- Sys.time(); uus <- olemas; viimane <- NULL; tehtud <- 0
+  for (i in vaja) {
+    if (as.numeric(difftime(Sys.time(), t0, units = "secs")) > NASDAQ_KAP_EELARVE_S) {
+      message("Nasdaq kapitalisatsioon: ajaeelarve täis, ", length(vaja) - tehtud, " kuud jäävad järgmisse jooksu"); break }
+    r <- tryCatch(nasdaq_kapitalisatsioon(lopp[i]), error = function(e) { message(conditionMessage(e)); NULL })
+    tehtud <- tehtud + 1
+    if (is.null(r)) next
+    uus[kood[i]] <- round(r$kokku, 3)
+    if (kood[i] == tail(kood, 1)) viimane <- r
+    Sys.sleep(0.3)
+  }
+  if (!length(uus)) stop("Nasdaq kapitalisatsioon: ühtegi kuud ei õnnestunud laadida.")
+  list(seeria = seeria(names(uus), unname(uus), alates = alates), viimane = viimane)
+}
+
 # ---- Perioodikoodid ----------------------------------------------------------
 # Lehel kasutatavad koodid: "2019M01", "2019Q1", "2021S2", "2019"
 RN <- c("I", "II", "III", "IV")

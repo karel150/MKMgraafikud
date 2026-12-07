@@ -554,6 +554,13 @@ function koonda(s, keyFn, size, fn) {
   g.forEach((v, k) => { if (v.length === size) { periods.push(k); values.push(fn(v)); } });
   return { periods, values };
 }
+// Iga perioodi (võti: kvKey või aKey) viimane väärtus, nt kuuandmetest kvartali või aasta lõpu seis;
+// jooksval perioodil viimane olemasolev
+function perLopp(s, key) {
+  const p = [], v = [];
+  s.periods.forEach((x, i) => { const k = key(x); if (p.length && p.at(-1) === k) v[v.length - 1] = s.values[i]; else { p.push(k); v.push(s.values[i]); } });
+  return { periods: p, values: v };
+}
 function muutus(s, lag) {
   return { periods: s.periods.slice(lag), values: s.values.slice(lag).map((v, i) => (v == null || s.values[i] == null ? null : r1((v / s.values[i] - 1) * 100))) };
 }
@@ -881,6 +888,25 @@ function koostaGrupid(D, META) {
            A: xy(koonda(S('laenuintress_m'), aKey, 12, (v) => r2(mean(v))), { note: 'Aasta kuude keskmine. Poolikut aastat ei näidata.' }) },
       src: 'Euroopa Keskpank, MIR', url: 'https://data.ecb.europa.eu/data/datasets/MIR/MIR.M.EE.B.A2I.AM.R.A.2240.EUR.N',
       note: 'Mittefinantsettevõtete uute eurolaenude keskmine intressimäär (laenukulu koondnäitaja).' },
+    // ---- 66, 66b, 67: Tallinna börs (Nasdaq Tallinn). Jooksev kuu ja aasta viimase kauplemispäeva seisuga.
+    { nr: '66', unitChip: 'indeksipunktid', kind: 'line', unit: '', dec: 0, head: 'levelpct', scale: true,
+      F: { M: xy(alates(S('borsi_indeks_m'), ALGUS), { note: 'Kuu viimase kauplemispäeva sulgemisväärtus.' }),
+           Q: xy(alates(perLopp(S('borsi_indeks_m'), kvKey), ALGUS), { note: 'Kvartali viimase kauplemispäeva sulgemisväärtus.' }),
+           A: xy(S('borsi_indeks_a'), { note: 'Aasta viimase kauplemispäeva sulgemisväärtus.' }) },
+      src: 'Nasdaq Tallinn, OMX Tallinn (OMXTGI)', url: 'https://nasdaqbaltic.com/statistics/en/charts',
+      note: 'OMX Tallinna koguindeks hõlmab kõiki Tallinna börsi reguleeritud turu aktsiaid; dividendid on reinvesteeritud. Jooksva kuu ja aasta väärtus on viimase kauplemispäeva seisuga' + (D.borsi_viimane && D.borsi_viimane.kuupaev ? ` (${esc(D.borsi_viimane.kuupaev.split('-').reverse().join('.'))})` : '') + '. Pealkirjas muutus aastaga.' },
+    { nr: '66b', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'yoy', ref: 0,
+      F: { M: xy(alates(muutus(S('borsi_indeks_m'), 12), ALGUS), { note: 'Kuu lõpu väärtus võrreldes sama kuu lõpuga aasta varem.' }),
+           Q: xy(alates(muutus(perLopp(S('borsi_indeks_m'), kvKey), 4), ALGUS), { note: 'Kvartali lõpu väärtus võrreldes sama kvartali lõpuga aasta varem.' }),
+           A: xy(muutus(S('borsi_indeks_a'), 1), { note: 'Aasta muutus; jooksval aastal muutus aasta algusest.' }) },
+      src: 'Nasdaq Tallinn, OMX Tallinn (OMXTGI)', url: 'https://nasdaqbaltic.com/statistics/en/charts',
+      note: 'OMX Tallinna koguindeksi muutus. Jooksev kuu ja aasta viimase kauplemispäeva seisuga.' },
+    { nr: '67', unitChip: 'mld eurot', kind: 'col', unit: ' mld €', dec: 2, head: 'levelpct',
+      F: { M: xy(alates(S('borsi_kap_m'), ALGUS)),
+           Q: xy(alates(perLopp(S('borsi_kap_m'), kvKey), ALGUS), { note: 'Kvartali viimase kauplemispäeva seis.' }),
+           A: xy(perLopp(S('borsi_kap_m'), aKey), { note: 'Aasta viimase kauplemispäeva seis; jooksval aastal viimase päeva seis.' }) },
+      src: 'Nasdaq Tallinn, kapitalisatsioon', url: 'https://nasdaqbaltic.com/statistics/en/capitalization',
+      note: 'Tallinna börsil noteeritud aktsiate turuväärtus kokku (reguleeritud turg ja First North), kuu viimase kauplemispäeva seisuga; võlakirjad ei ole sees. Muutus peegeldab nii hindade liikumist kui ka uusi noteerimisi ja börsilt lahkumisi. Pealkirjas muutus aastaga.' },
 
     { nr: '45', unitChip: '% SKP-st', kind: 'lines', unit: '%', dec: 2, head: 'level',
       F: { A: xy(S('gerd_a'), { series: [{ name: 'Kokku', y: S('gerd_a').values, c: '--s1' }, { name: 'Ettevõtlussektor', y: joonda(S('gerd_a').periods, S('berd_a')), c: '--s2' }] }) },

@@ -291,6 +291,17 @@ koosta_naitajad <- function() {
     seeria(s$periods, s$values, alates = ALGUS - 1)
   }, c(0, 1e4))
 
+  # ---- Nasdaq Tallinn: OMX Tallinna indeks ja turukapitalisatsioon -------------
+  # Indeks OMXTGI (kõik Tallinna börsi aktsiad, dividendid reinvesteeritud), kuu ja aasta
+  # viimase kauplemispäeva sulgemisväärtus; jooksev kuu/aasta viimase päeva seisuga.
+  omxt <- mitu(function() nasdaq_indeks("OMXTGI"))
+  omxt_viim <- function(d, kood) { d$p <- kood; d <- d[!duplicated(d$p, fromLast = TRUE), ]; seeria(d$p, round(d$vaartus, 2), alates = ALGUS - 1) }
+  lisa("borsi_indeks_m", function() omxt_viim(omxt(), format(omxt()$kuupaev, "%YM%m")), c(50, 1e5))
+  lisa("borsi_indeks_a", function() omxt_viim(omxt(), format(omxt()$kuupaev, "%Y")), c(50, 1e5))
+  # Aktsiate turukapitalisatsioon kuu lõpus, mld € (lõppenud kuud eelmisest failist, vt nasdaq_kap_kuud)
+  borsi_kap <- tryCatch(nasdaq_kap_kuud(vana$borsi_kap_m), error = function(e) e)
+  lisa("borsi_kap_m", function() { if (inherits(borsi_kap, "error")) stop(borsi_kap); borsi_kap$seeria }, c(0.1, 100))
+
   # ---- Valitsemissektori võlg (RR061) ja ettevõtete T&A (TD052) -------------
   lisa("volg_a", function() { d <- px_paring("RR061", valik(NAITAJA, "2"), valik("Aasta", "*")); seeria(d$Aasta, d$value, alates = 2010) }, c(0, 200))
   # T&A kulutuste osatähtsus SKP-s: Statistikaameti TD052; aastad, mida Statistikaamet pole
@@ -511,6 +522,12 @@ koosta_naitajad <- function() {
     })
   # Viimase katse kuupäev (ka ebaõnnestunud): AMECO-t proovitakse kõige rohkem kord nädalas
   tfp_uuendatud <- if (ameco_uuenda()) format(Sys.Date()) else vana_pw$tfp_uuendatud
+  # Viimase kauplemispäeva seis lehe pealkirja jaoks; vea korral jääb eelmine
+  borsi_viimane <- tryCatch({
+    d <- omxt(); n <- nrow(d)
+    list(kuupaev = format(d$kuupaev[n]), indeks = round(d$vaartus[n], 2),
+         kap_kuupaev = if (!inherits(borsi_kap, "error") && !is.null(borsi_kap$viimane)) format(borsi_kap$viimane$kuupaev) else vana_pw$borsi_viimane$kap_kuupaev)
+  }, error = function(e) vana_pw$borsi_viimane)
 
   list(
     uuendatud = aeg_utc(),
@@ -521,6 +538,7 @@ koosta_naitajad <- function() {
     kinnisvara_versioon = if (kv_uuenda()) KV_VERSIOON else vana_pw$kinnisvara_versioon,
     sadamad_uuendatud = sadamad_uuendatud,
     tfp_uuendatud = tfp_uuendatud,
+    borsi_viimane = borsi_viimane,
     seeriad   = lapply(tul, function(r) seeria_json(r$seeria)),
     staatus   = lapply(tul, function(r) list(
       staatus = r$staatus,

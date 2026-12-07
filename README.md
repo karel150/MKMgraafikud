@@ -127,6 +127,21 @@ Kaart 54b jagab Eesti netoimpordi kategooriatesse (`AUTOMATISEERIMINE_GRUPID`, k
 protsendina sama aasta SKP-st (kvartalite summa, `namq_10_gdp` jooksevhindades). Kõik viis riiki päritakse
 Comextist ühe päringuga. EL-27 koondit ei näidata, sest selle `WORLD` hõlmab liidusisest kaubavahetust.
 
+## Tallinna börs (näitajad 66, 66b, 67)
+
+Nasdaq Baltic statistikalehe liidesed, võtit pole vaja (`R/abi.R`: `nasdaq_indeks`, `nasdaq_kapitalisatsioon`, `nasdaq_kap_kuud`).
+
+* **66/66b OMX Tallinna indeks** (`borsi_indeks_m`, `borsi_indeks_a`): koguindeks OMXTGI päevaandmetest
+  (`statistics/en/charts/charts_data_json?filter=1&indexes[]=OMXTGI&start=…&end=…`; ilma `filter=1`
+  antakse vaikimisi indeks). Kuu ja aasta viimase kauplemispäeva sulgemisväärtus, jooksev periood
+  viimase päeva seisuga; viimane päev on väljal `borsi_viimane`. Muutuse arvutab leht.
+* **67 turukapitalisatsioon** (`borsi_kap_m`, mld €): `statistics/en/capitalization?download=1&start=K&end=K`
+  annab XLSX-i väärtpaberite kaupa; lehelt `TLN` liidetakse aktsiad (reguleeritud turg + First North),
+  võlakirjad välja. Üks päring kuu lõpu kohta: lõppenud kuud võetakse eelmisest failist, eelmine ja
+  jooksev kuu päritakse alati uuesti, puuduvad kuud täidetakse 3-minutilise eelarve piires
+  (`NASDAQ_KAP_EELARVE_S`), nii et ajalugu täitub esimestel päevadel järk-järgult.
+* Kvartali ja aasta vaade on perioodi viimane väärtus (`perLopp` lehel).
+
 ## Lennu- ja laevareisijad (näitajad 64, 65)
 
 * **64 lennureisijad** (`lennureisijad_m`, tuhat kuus): Eurostat `avia_paoc`, `geo=EE`, `tra_meas=PAS_CRD`
