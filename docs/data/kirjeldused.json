@@ -57,6 +57,13 @@
    "kirjeldus": "Majanduse reaalse lisandväärtuse või SKP ja töötatud tundide suhe ning selle muutus ajas. Võrdleb tootmismahu arengut kasutatud tööajaga",
    "miks": "Majanduse jõukuse ja kestliku palgakasvu alus; näitab, kas ettevõtted suudavad sama tööajaga luua rohkem väärtust"
   },
+  "8b": {
+   "valdkond": "Tootlikkus ja kulud",
+   "peamine": false,
+   "nimi": "Tööjõu tootlikkus hõivatu kohta",
+   "kirjeldus": "Reaalse lisandväärtuse muutus hõivatu kohta võrreldes sama perioodiga aasta varem, %",
+   "miks": "Näitab, kui palju toodab keskmine hõivatu rohkem või vähem kui aasta varem; koos tunnitootlikkusega näitab ka töötundide muutuse mõju"
+  },
   "9": {
    "valdkond": "Hinnad ja ostujõud",
    "peamine": true,
