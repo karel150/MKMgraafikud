@@ -184,7 +184,7 @@
    "miks": "Aitab hinnata tarbimisvõime ja säästmise tasakaalu: säästumäära kasv võib viidata suuremale ettevaatussäästmisele või tulude kasvule; madal säästumäär võib toetada hetketarbimist, kuid piirata puhvreid. Täiendab jaemüügi, palga ja tarbijakindluse näitajaid"
   },
   "27": {
-   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "valdkond": "Ehitus ja kinnisvara",
    "peamine": false,
    "nimi": "Ehitusloa saanud eluruumide arv",
    "kirjeldus": "Uute eluruumide arv, mille ehitamiseks on väljastatud ehitusluba. Näitaja kajastab kavandatavat elamuehitust",
@@ -198,7 +198,7 @@
    "miks": "Annab täiendava signaali kaupade liikumise ja tootmis-/logistikaaktiivsuse kohta. Koos tööstustoodangu, impordi ja ekspordiga aitab märgata reaalmajanduse aktiivsuse muutusi"
   },
   "29": {
-   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "valdkond": "Ehitus ja kinnisvara",
    "peamine": false,
    "nimi": "Eluaseme hinnaindeksi muutus",
    "kirjeldus": "Eesti kodumajapidamiste ostetud eluasemete tehinguhindade muutus, sh uued ja olemasolevad eluasemed",
@@ -422,14 +422,14 @@
    "miks": "Võimaldab hinnata erasektori T&A mahtu majanduse suuruse suhtes; TAIE arengukava eesmärgid on seatud T&A kulutuste osatähtsusele SKP-s"
   },
   "47": {
-   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "valdkond": "Ehitus ja kinnisvara",
    "peamine": false,
    "nimi": "Kasutusse lubatud eluruumide arv",
    "kirjeldus": "Uute eluruumide arv, millele on väljastatud kasutusluba ehk mis on valmis ja kasutusse lubatud",
    "miks": "Näitab, kui palju uusi eluasemeid tegelikult turule jõuab; koos ehituslubadega näitab elamuehituse tsüklit kavandamisest valmimiseni"
   },
   "48": {
-   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "valdkond": "Ehitus ja kinnisvara",
    "peamine": false,
    "nimi": "Mitteelamute ehitus- ja kasutusload",
    "kirjeldus": "Uute mitteelamute (äri-, tootmis-, lao-, büroo- ja muud hooned) suletud netopind tuhandetes ruutmeetrites, millele on väljastatud ehitusluba või kasutusluba",
