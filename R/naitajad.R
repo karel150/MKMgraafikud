@@ -16,7 +16,8 @@ koosta_naitajad <- function() {
   # Allika vahetus: seeria, mille allikas muutus, võrreldakse ainult sama allika eelmise reaga
   # (muidu võib uue allika lühem rida jääda kontrollis vana allika rea taha kinni). Silt
   # salvestatakse faili väljale "allikad"; silti muutes tehakse vahetus üks kord.
-  ALLIKAD <- c(tootl_q = "eurostat", tootl_a = "eurostat")
+  ALLIKAD <- c(tootl_q = "eurostat", tootl_a = "eurostat", ulc_nom_q = "eurostat", ulc_nom_a = "eurostat",
+               ulc_real_q = "eurostat", ulc_real_a = "eurostat")
   vanad_allikad <- loe_json("naitajad.json")$allikad
   lisa <- function(nimi, f, vahemik = c(-Inf, Inf)) {
     v <- vana[[nimi]]
@@ -153,16 +154,26 @@ koosta_naitajad <- function() {
     lisa(paste0(nimi, "_a"), function() eurostat_seeria("nama_10_lp_ulc", list(geo = "EE", freq = "A", na_item = nait, unit = "PCH_PRE")), YOY)
   })
 
-  # ---- Tööjõu ühikukulu (RAL0013) ----------------------------------------------
-  # Suhtarv: 2 = tootlikkus töötatud tunni kohta, 3 = tööjõu ühikukulu
-  # Näitaja: 2 = nominaal, 6 = reaal (aasta varem); 4 = nominaal SA, 8 = reaal SA
-  ral <- mitu(function() px_paring("RAL0013",
-    valik("Suhtarv", c("2", "3")), valik("Aasta", "*"), valik("Kvartal", c("1", RN)), valik(NAITAJA, c("2", "4", "6", "8"))))
-  rl <- function(suhe, n) { d <- ral(); d[d$Suhtarv == suhe & d[[NAITAJA]] == n, ] }
-  lisa("ulc_nom_q",  function() { d <- kv(rl("3", "4")); seeria(per_q(d$Aasta, d$Kvartal), d$value) }, YOY)
-  lisa("ulc_real_q", function() { d <- kv(rl("3", "8")); seeria(per_q(d$Aasta, d$Kvartal), d$value) }, YOY)
-  lisa("ulc_nom_a",  function() { d <- aa(rl("3", "2")); seeria(d$Aasta, d$value) }, YOY)
-  lisa("ulc_real_a", function() { d <- aa(rl("3", "6")); seeria(d$Aasta, d$value) }, YOY)
+  # ---- Tööjõu ühikukulu (Eurostat) --------------------------------------------
+  # Nominaalne: NULC_HW (töötatud tunni põhjal), muutus aasta varem; kvartal SCA.
+  # Reaalne: nominaalne ühikukulu jagatud SKP deflaatoriga (Eurostati definitsioon):
+  # (1 + nominaal/100) / (1 + deflaator/100) - 1.
+  ulc_nom <- list(
+    q = mitu(function() eurostat_seeria("namq_10_lp_ulc", list(geo = "EE", freq = "Q", na_item = "NULC_HW", unit = "PCH_SM", s_adj = "SCA"))),
+    a = mitu(function() eurostat_seeria("nama_10_lp_ulc", list(geo = "EE", freq = "A", na_item = "NULC_HW", unit = "PCH_PRE"))))
+  defl <- list(
+    q = function() eurostat_seeria("namq_10_gdp", list(geo = "EE", freq = "Q", na_item = "B1GQ", unit = "PD_PCH_SM_NAC", s_adj = "SCA")),
+    a = function() eurostat_seeria("nama_10_gdp", list(geo = "EE", freq = "A", na_item = "B1GQ", unit = "PD_PCH_PRE_NAC")))
+  ulc_reaal <- function(sag) {
+    n <- ulc_nom[[sag]](); d <- defl[[sag]]()
+    p <- intersect(n$periods, d$periods)
+    if (!length(p)) stop("ühikukulu ja deflaatori perioodid ei kattu")
+    seeria(p, round(((1 + n$values[match(p, n$periods)] / 100) / (1 + d$values[match(p, d$periods)] / 100) - 1) * 100, 1))
+  }
+  lisa("ulc_nom_q",  function() ulc_nom$q(), YOY)
+  lisa("ulc_nom_a",  function() ulc_nom$a(), YOY)
+  lisa("ulc_real_q", function() ulc_reaal("q"), YOY)
+  lisa("ulc_real_a", function() ulc_reaal("a"), YOY)
 
   # ---- Töötleva tööstuse toodang (TO0053): tegevusala C, kalendaarselt korrigeeritud ----
   to <- mitu(function() px_paring("TO0053",

@@ -45,7 +45,7 @@
   },
   "7": {
    "valdkond": "Teadmised ja tehnoloogia",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Ettevõtlussektori T&A kulutused suhtena SKP-sse",
    "kirjeldus": "Ettevõtlussektori ettevõttesisesed teadus- ja arendustegevuse kulutused (BERD) jagatud sama aasta jooksevhindades SKP-ga, väljendatuna protsendina",
    "miks": "Võimaldab hinnata teadmistepõhistesse kasvuvõimalustesse tehtavaid investeeringuid ja innovatsioonivõime kasvu; võtmenäitaja rahvusvaheliseks võrdluseks"
@@ -108,7 +108,7 @@
   },
   "15": {
    "valdkond": "Riigi rahandus",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Valitsemissektori konsolideeritud võlg suhtena SKP-sse",
    "kirjeldus": "Valitsemissektori konsolideeritud nominaalvõla suhe sama aasta SKP-sse; mõõdab avaliku sektori võlakoormust",
    "miks": "Näitab riigi eelarveruumi ja pikaajalise majanduspoliitika jätkusuutlikkust; aitab hinnata, millised on avalike investeeringute ja kriisimeetmete võimalused"
@@ -122,7 +122,7 @@
   },
   "17": {
    "valdkond": "Tootlikkus ja kulud",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Tööjõu ühikukulu muutus – nominaalne ja reaalne",
    "kirjeldus": "Nominaalne tööjõu ühikukulu näitab tööjõukulu ühe reaalse toodanguühiku kohta, võrreldes tööjõukulu kasvu reaalse tootlikkuse kasvuga. Reaalne tööjõu ühikukulu näitab tööjõukulu suhet jooksevhindades loodud lisandväärtusesse ning peegeldab tööjõukulude osakaalu muutumist majanduses",
    "miks": "Võimaldab hinnata Eesti kulupõhise konkurentsivõime ja tööjõukulude surve arengut. Nominaalne näitaja aitab mõista, kas tööjõukulud kasvavad tootlikkusest kiiremini, reaalne näitaja aga seda, kas tööjõukulude osakaal loodud väärtuses suureneb või väheneb. Koos aitavad need hinnata palgakasvu, tootlikkuse ja hinnamuutuste mõju Eesti majandusele"
@@ -136,7 +136,7 @@
   },
   "19": {
    "valdkond": "Teadmised ja tehnoloogia",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Tehisintellekti kasutavate ettevõtete osakaal",
    "kirjeldus": "Eurostati ettevõtete IKT-kasutuse uuringu järgi vähemalt üht tehisintellekti tehnoloogiat kasutavate vähemalt 10 hõivatuga ettevõtete osakaal uuringu tegevusalade hulgas",
    "miks": "Näitab uute tehnoloogiate tegelikku kasutuselevõttu, mis võib toetada protsesside ümberkujundamist ja tulevast tootlikkust"
@@ -318,7 +318,7 @@
   },
   "36": {
    "valdkond": "Tootlikkus ja kulud",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Tööjõu tootlikkus hõivatu kohta, % EL-27 keskmisest",
    "kirjeldus": "Ühe hõivatu kohta loodud lisandväärtus ostujõu standardis, võrrelduna Euroopa Liidu keskmisega (EL-27 = 100)",
    "miks": "Näitab, kui kaugel on Eesti majanduse tootlikkus Euroopa keskmisest; sama näitaja on nii arengustrateegia „Eesti 2035“ kui ka TAIE arengukava siht"
@@ -346,7 +346,7 @@
   },
   "40": {
    "valdkond": "Kindlustunne ja ootused",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Tööstuse kindlustunne",
    "kirjeldus": "Tööstusettevõtete kindlustunde indikaator: tootmise ootuste, tellimuste taseme ja valmistoodangu varude hinnangute saldode keskmine",
    "miks": "Tööstus on ekspordi ja tsükli suhtes tundlik; indikaator näitab tootmise suunda enne tööstustoodangu statistikat"
@@ -360,7 +360,7 @@
   },
   "42": {
    "valdkond": "Kindlustunne ja ootused",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Tarbijate kindlustunne",
    "kirjeldus": "Tarbijate kindlustunde indikaator: leibkonna rahalise olukorra (viimased ja järgmised 12 kuud), riigi majandusolukorra ootuse ja suuremate ostude kavatsuste saldode keskmine",
    "miks": "Tarbijate meeleolu on eratarbimise ja jaekaubanduse varajane signaal"
@@ -444,7 +444,7 @@
   },
   "51": {
    "valdkond": "Rahvastik",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Surmad",
    "kirjeldus": "Surmajuhtumite arv kuus Statistikaameti esialgsete registreerimisandmete järgi (surma registreerimise kuu, kogu Eesti)",
    "miks": "Koos sündidega näitab rahvastiku loomulikku muutust; kuuandmed näitavad ka erakordseid suremuse muutusi (nt gripihooaeg) kiiresti"
@@ -521,21 +521,21 @@
   },
   "57": {
    "valdkond": "Ehitus ja kinnisvara",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Korteri ruutmeetri hind",
    "kirjeldus": "Korteriomandite ostu-müügitehingute mediaanhind ruutmeetri kohta Eestis, Tallinnas, Tartu linnas ja mujal Eestis",
    "miks": "Näitab eluasemeturu hinnataset ja selle muutust piirkonniti"
   },
   "58": {
    "valdkond": "Ehitus ja kinnisvara",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Korteritehingute arv",
    "kirjeldus": "Korteriomandite ostu-müügitehingute arv ja koguväärtus Eestis",
    "miks": "Näitab eluasemeturu aktiivsust, mis reageerib intressimäärade ja kindlustunde muutustele tavaliselt kiiremini kui hind"
   },
   "59": {
    "valdkond": "Ehitus ja kinnisvara",
-   "peamine": false,
+   "peamine": true,
    "nimi": "Korteri ruutmeetri hind maakondades",
    "kirjeldus": "Korteriomandite ostu-müügitehingute mediaanhind ruutmeetri kohta maakondade kaupa viimase 12 kuu jooksul",
    "miks": "Näitab eluasemete hinnataseme piirkondlikke erinevusi"

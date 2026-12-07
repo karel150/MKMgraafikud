@@ -526,7 +526,7 @@ function aiVoiVaru(votme, varu, silt) {
 }
 // Valdkonnad indikaatorite tabeli järjekorras (mõlemal graafikute vahekaardil)
 const VALDKONNAD = ['Majanduskasv, tootmine ja tarbimine', 'Väliskaubandus', 'Investeeringud ja kapital', 'Teadmised ja tehnoloogia',
-  'Tootlikkus ja kulud', 'Hinnad ja ostujõud', 'Energia ja kulud', 'Tööturg ja palgad', 'Kindlustunne ja ootused', 'Riigi rahandus', 'Rahvastik'];
+  'Tootlikkus ja kulud', 'Hinnad ja ostujõud', 'Energia ja kulud', 'Tööturg ja palgad', 'Kindlustunne ja ootused', 'Riigi rahandus', 'Ehitus ja kinnisvara', 'Rahvastik'];
 let ULEVAATED = null;
 let VGROUPS = null; // rahvusvaheline võrdlus; null = andmeid ei õnnestunud laadida
 
@@ -978,9 +978,9 @@ function koostaGrupid(D, META) {
       src: 'Euroopa Komisjon, AMECO (ZVGDF)', url: 'https://economy-finance.ec.europa.eu/economic-research-and-databases/economic-databases/ameco-database_en',
       note: 'Kogutootlikkuse indeksi (näitaja 52) muutus eelmise aastaga võrreldes.' },
     { nr: '17', unitChip: '%, aasta varem', kind: 'tulbad', unit: '%', head: 'yoy',
-      F: { Q: xy(Q('ulc_nom_q'), { series: [{ name: 'Nominaalne', y: Q('ulc_nom_q').values, c: '--s1' }, { name: 'Reaalne', y: joonda(Q('ulc_nom_q').periods, Q('ulc_real_q')), c: '--s2' }], note: 'Sesoonselt korrigeeritud.' }),
+      F: { Q: xy(Q('ulc_nom_q'), { series: [{ name: 'Nominaalne', y: Q('ulc_nom_q').values, c: '--s1' }, { name: 'Reaalne', y: joonda(Q('ulc_nom_q').periods, Q('ulc_real_q')), c: '--s2' }], note: 'Sesoonselt ja kalendrimõjudest korrigeeritud.' }),
            A: xy(S('ulc_nom_a'), { series: [{ name: 'Nominaalne', y: S('ulc_nom_a').values, c: '--s1' }, { name: 'Reaalne', y: joonda(S('ulc_nom_a').periods, S('ulc_real_a')), c: '--s2' }] }) },
-      src: 'Statistikaamet RAL0013', url: SA('RAL0013'), note: 'Pealkirjas nominaalne tööjõu ühikukulu.' },
+      src: 'Eurostat namq_10_lp_ulc / nama_10_lp_ulc, namq_10_gdp', url: EUSTAT('namq_10_lp_ulc'), note: 'Muutus võrreldes sama perioodiga aasta varem, töötatud tundide põhjal. Reaalne ühikukulu on nominaalne ühikukulu jagatud SKP deflaatoriga. Pealkirjas nominaalne tööjõu ühikukulu.' },
 
     { nr: '9', unitChip: '%, aasta varem', kind: 'bar', unit: '%', head: 'yoy',
       F: { M: xy(Q('thi_m')), Q: xy(koonda(Q('thi_m'), kvKey, 3, (v) => r1(mean(v))), { note: 'Kvartali kuude aastamuutuste keskmine.' }),
