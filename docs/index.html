@@ -773,6 +773,9 @@ function koostaGrupid(D, META) {
   };
   const veduQ = sumS(S('vedu_q_riigisis'), S('vedu_q_rahvusv')), veduA = sumS(S('vedu_a_riigisis'), S('vedu_a_rahvusv'));
   const autoM = S('autod_m'); const autoQ = kuuKv(autoM); const autoA = koonda(autoM, aKey, 12, sum);
+  // Lennu- ja laevareisijad: kvartal ja aasta on kuude/kvartalite summa (ainult täis perioodid)
+  const lendM = S('lennureisijad_m'), lendQ = kuuKv(lendM), lendA = koonda(lendM, aKey, 12, sum);
+  const laevQ = S('laevareisijad_q'), laevA = koonda(laevQ, aKey, 4, sum);
   // ---- 29: eluaseme hinnad --------------------------------------------------------------
   const elu = S('eluase_q');
   const eluQ = alates(muutus(elu, 4), ALGUS);
@@ -841,6 +844,14 @@ function koostaGrupid(D, META) {
     { nr: '30', unitChip: 'sõiduautode arv', kind: 'col', unit: '', dec: 0, head: 'levelpct',
       F: { M: xy(alates(autoM, ALGUS)), Q: xy(alates(autoQ, ALGUS)), A: xy(autoA) },
       src: 'Statistikaamet TS322', url: SA('TS322'), note: 'Esmaselt registreeritud uued sõiduautod. Kvartal ja aasta on kuude summa. Suurte autoparkide tehingud tekitavad hüppeid.' },
+    { nr: '64', unitChip: 'tuhat reisijat', kind: 'col', unit: '', dec: 0, head: 'levelpct',
+      F: { M: xy(alates(lendM, ALGUS)), Q: xy(alates(lendQ, ALGUS)), A: xy(lendA) },
+      src: 'Eurostat avia_paoc', url: EUSTAT('avia_paoc'),
+      note: 'Kõigi Eesti lennujaamade kaudu saabunud ja lahkunud reisijad (üks reisija loetakse nii saabumisel kui lahkumisel). Kvartal ja aasta on kuude summa. Pealkirjas muutus võrreldes sama perioodiga aasta varem. Eurostat avaldab andmed mõnekuise viitega.' },
+    { nr: '65', unitChip: 'tuhat reisijat', kind: 'col', unit: '', dec: 0, head: 'levelpct',
+      F: { Q: xy(alates(laevQ, ALGUS)), A: xy(laevA, { note: 'Aasta on kvartalite summa.' }) },
+      src: 'Eurostat mar_pa_qm', url: EUSTAT('mar_pa_qm'),
+      note: 'Eesti sadamates laevale läinud ja laevalt tulnud reisijad, ristluslaevade reisijad ei ole sees. Suurem osa on Tallinna–Helsingi liin. Pealkirjas muutus võrreldes sama kvartaliga aasta varem. Eurostat avaldab andmed umbes kahe kvartali viitega.' },
 
     { nr: '3', unitChip: 'reaalkasv, %', kind: 'tulbad', unit: '%', head: 'yoy',
       F: { Q: xy(Q('eksp_q'), { series: [{ name: 'Kokku', y: Q('eksp_q').values, c: '--s1', joon: true }, { name: 'Kaubad', y: Q('ekspK_q').values, c: '--s1' }, { name: 'Teenused', y: Q('ekspT_q').values, c: '--s2' }] }),

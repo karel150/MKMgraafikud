@@ -204,6 +204,20 @@
    "kirjeldus": "Eestis esimest korda registreeritud uute M1- ja MIG-kategooria sõiduautode arv",
    "miks": "Võimalik kiire tarbimise ja kestvuskaupade nõudluse signaal. Võib näidata leibkondade ja ettevõtete ostuotsuste muutusi; täiendab jaekaubandust ja tarbijakindlust"
   },
+  "64": {
+   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "peamine": false,
+   "nimi": "Lennureisijad",
+   "kirjeldus": "Eesti lennujaamade kaudu saabunud ja lahkunud reisijad, tuhat",
+   "miks": "Näitab reisimise, turismi ja ärisuhtluse aktiivsust; lennureisijate arv reageerib kiiresti majandustsüklile ja ühendustele"
+  },
+  "65": {
+   "valdkond": "Majanduskasv, tootmine ja tarbimine",
+   "peamine": false,
+   "nimi": "Laevareisijad",
+   "kirjeldus": "Eesti sadamates laevale läinud ja laevalt tulnud reisijad (ristluse reisijateta), tuhat",
+   "miks": "Näitab Soome ja Rootsi suunaliste reiside mahtu, mis on oluline turismile, kaubandusele ja piiriülesele tööle"
+  },
   "31": {
    "valdkond": "Majanduskasv, tootmine ja tarbimine",
    "peamine": false,

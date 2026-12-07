@@ -277,6 +277,20 @@ koosta_naitajad <- function() {
     seeria(per_m(d$Aasta, d$Kuu), d$value, alates = ALGUS - 1)
   }, c(0, 1e5))
 
+  # ---- Lennu- ja laevareisijad (Eurostat) ------------------------------------
+  # Lennureisijad: kõik Eesti lennujaamad, veetud reisijad (saabunud + lahkunud), tuhat
+  # inimest kuus. Statistikaameti TS205 on värskem, aga ainult Tallinna kohta, alates 2024 ja
+  # teise mõõdikuga (sõitjad pardal), seega neid kokku ei liideta.
+  lisa("lennureisijad_m", function() {
+    s <- eurostat_seeria("avia_paoc", list(geo = "EE", freq = "M", unit = "PAS", tra_meas = "PAS_CRD", tra_cov = "TOTAL", schedule = "TOTAL"))
+    seeria(s$periods, round(s$values / 1000, 1), alates = ALGUS - 1)
+  }, c(0, 1000))
+  # Laevareisijad: Eesti sadamates peale ja maha läinud reisijad (ristluse reisijateta), tuhat, kvartal
+  lisa("laevareisijad_q", function() {
+    s <- eurostat_seeria("mar_pa_qm", list(rep_mar = "EE", freq = "Q", direct = "TOTAL", tra_cov = "TOTAL", unit = "THS"))
+    seeria(s$periods, s$values, alates = ALGUS - 1)
+  }, c(0, 1e4))
+
   # ---- Valitsemissektori võlg (RR061) ja ettevõtete T&A (TD052) -------------
   lisa("volg_a", function() { d <- px_paring("RR061", valik(NAITAJA, "2"), valik("Aasta", "*")); seeria(d$Aasta, d$value, alates = 2010) }, c(0, 200))
   # T&A kulutuste osatähtsus SKP-s: Statistikaameti TD052; aastad, mida Statistikaamet pole
