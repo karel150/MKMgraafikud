@@ -1,5 +1,5 @@
 {
- "uuendatud": "2026-12-07T11:17:43.958Z",
+ "uuendatud": "2026-12-08T06:12:19.047Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
@@ -27,25 +27,25 @@
   },
   "vordlus_M": {
    "laused": [
-    "Eesti majanduskasv on võrdlusriikidest kiireim, kuid hinnatõus, töötus ja laenude hind on samuti kõrged.",
-    "Majandus kasvas kolmandas kvartalis aastaga 2,9%, Soomes oli kasv madalaim, 1,5%.",
-    "Tarbijahinnad tõusid novembris 4,3% ja töötuse määr oli oktoobris 8,2%, mõlemas on Eesti võrdlusriikide seas kõrguselt teisel kohal.",
-    "Ettevõtete uute laenude intressimäär oli oktoobris 5,49%, nelja riigi seas kõrgeim, ja see ületab euroala keskmist 3,91%."
+    "Eesti majandus kasvas kolmandas kvartalis võrdlusriikidest kiiremini, kuid hinnatõus, töötus ja laenude hind on siin samal ajal kõrged.",
+    "Aastakasv oli 2,9%, Soomes oli see viie riigi seas madalaim, 1,5%.",
+    "Tarbijahinnad tõusid 4,3%, mis on nelja riigi seas teine koht, ja töötuse määr 8,2% on viie riigi seas kõrguselt teine.",
+    "Ettevõtete uute laenude intressimäär 5,49% on nelja riigi seas kõrgeim, euroala keskmine oli 3,91%."
    ],
-   "rohk": "majanduskasv on võrdlusriikidest kiireim",
-   "rasi": "5cee1312f544311e",
-   "aeg": "2026-12-04"
+   "rohk": "majandus kasvas kolmandas kvartalis võrdlusriikidest kiiremini",
+   "rasi": "c841b815f72d3676",
+   "aeg": "2026-12-08"
   },
   "vordlus_Q": {
    "laused": [
-    "Eesti majandus kasvas aastaga võrdlusriikidest kiiremini, 2,9%.",
-    "Töötleva tööstuse toodang kasvas 2,0%, mis on viie riigi seas kõige nõrgem tulemus.",
-    "Tarbijahinnad tõusid Eestis aeglasemalt kui enamikus võrdlusriikides ning töötuse määr jäi viie riigi seas keskmisele kohale.",
-    "Ettevõtete uute laenude intressimäär oli 4,78%, mis on kõrgem kui euroala keskmine 3,82%."
+    "Eesti majanduskasv oli viie riigi seas kiireim, kuid töötleva tööstuse kasv oli neist kõige nõrgem.",
+    "Majandus kasvas aastaga 2,9%, töötleva tööstuse toodang aga 2,0%.",
+    "Tarbijahinnad tõusid Eestis aeglasemalt kui kolmes võrdlusriigis ning töötuse määr jäi viie riigi keskele.",
+    "Ettevõtete uute laenude intressimäär oli 4,78%, euroala keskmine aga 3,82%."
    ],
-   "rohk": "majandus kasvas aastaga võrdlusriikidest kiiremini",
-   "rasi": "dc9a92fed6a8276e",
-   "aeg": "2026-12-04"
+   "rohk": "majanduskasv oli viie riigi seas kiireim",
+   "rasi": "8a5fe81965e809bf",
+   "aeg": "2026-12-08"
   },
   "vordlus_A": {
    "laused": [
