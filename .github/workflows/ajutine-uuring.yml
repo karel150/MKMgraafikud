@@ -8,19 +8,33 @@ jobs:
     steps:
       - shell: bash {0}
         run: |
+          curl --http1.1 -sL --max-time 600 -o m1.csv "https://pilv.transpordiamet.ee/s/Iiee4OAYFq4lT1v/download?path=%2F&files=ar_2026-12-01_M1%2BM1G.csv"
+          curl --http1.1 -sL --max-time 120 -o r26.csv "https://pilv.transpordiamet.ee/s/Iiee4OAYFq4lT1v/download?path=%2F&files=reg_2026.csv"
+          curl --http1.1 -sL --max-time 120 -o r25.csv "https://andmed.eesti.ee/api/v2/datasets/9bfa509b-1539-4a06-a6a3-cda6e2e378f1/distribution/5405a652-9aa2-45e0-8e10-cc610b7eab7c/file"
           python3 - <<'P'
-          import json, urllib.request
-          E="https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
-          for ds,par in (("namq_10_lp_ulc","geo=EE&s_adj=SCA&sinceTimePeriod=2025-Q1"),("nama_10_lp_ulc","geo=EE&sinceTimePeriod=2023")):
-            d=json.load(urllib.request.urlopen(E+ds+"?format=JSON&lang=EN&"+par, timeout=120))
-            ids=d['id']; size=d['size']
-            cat={k:sorted(d['dimension'][k]['category']['index'].items(), key=lambda x:x[1]) for k in ids}
-            lab={k:d['dimension'][k]['category'].get('label',{}) for k in ids}
-            for k in ('na_item','unit'): print('EU', ds, k, [(c[0], lab[k].get(c[0],'')[:60]) for c in cat[k]])
-            vals={int(k):v for k,v in d['value'].items()}; n=len(cat['time'])
-            for pos,v in sorted(vals.items()):
-              r=pos; c={}
-              for kk,nn in reversed(list(zip(ids,size))): c[kk]=cat[kk][r%nn][0]; r//=nn
-              if c['na_item'] in ('NULC_HW','NULC_PER') and c['unit'] in ('PCH_SM','PCH_PRE') or c['na_item'].startswith('R') and 'ULC' in c['na_item']:
-                if c['time'][:4]>='2025' or ds=='nama_10_lp_ulc': print('EU   ', ds, c['na_item'], c['unit'], c['time'], v)
+          import csv, collections, datetime as dt
+          ref=collections.Counter(); refk=collections.Counter()
+          for f in ('r25.csv','r26.csv'):
+            for r in csv.DictReader(open(f,encoding='utf-8-sig'), delimiter=';'):
+              if r['KAT'] in ('M1','M1G'): ref[r['REG_KP']]+=int(r['SH_UUED'] or 0); refk[r['REG_KP']]+=int(r['ARV'] or 0)
+          AKNAD=(0,7,30,90,180,365)
+          c={a:collections.Counter() for a in AKNAD}; ce={a:collections.Counter() for a in AKNAD}; koik=collections.Counter(); mudeliaasta=collections.Counter()
+          D=lambda s: dt.date.fromisoformat(s) if s else None
+          with open('m1.csv',encoding='utf-8-sig',newline='') as f:
+            for r in csv.DictReader(f, delimiter=';'):
+              e=r['EESTIS_ESMAREG']
+              if e<'2025': continue
+              k=e[:7]; koik[k]+=1
+              a=D(r['ESMANE_REG']); b=D(e)
+              if not a or not b: continue
+              v=(b-a).days
+              for w in AKNAD:
+                if 0<=v<=w:
+                  c[w][k]+=1
+                  if r['KYTUSEKOMBINATSIOON']=='ELEKTRISOIDUK': ce[w][k]+=1
+          for y in ('2025','2026'):
+            mm=[k for k in sorted(ref) if k.startswith(y) and k<'2026-12']
+            print('URL', y, 'ref uued', sum(ref[m] for m in mm), 'ref kõik', sum(refk[m] for m in mm), 'hetkeseis kõik', sum(koik[m] for m in mm))
+            for w in AKNAD: print('URL   aken', w, 'uued', sum(c[w][m] for m in mm), 'elekter', sum(ce[w][m] for m in mm))
+          print('URL kuud (ref uued / aken0 / aken30 / aken365 / el30):', [(m, ref[m], c[0][m], c[30][m], c[365][m], ce[30][m]) for m in sorted(ref) if m>='2026-01' and m<'2026-12'])
           P
