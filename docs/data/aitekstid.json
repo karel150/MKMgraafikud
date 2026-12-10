@@ -1,5 +1,5 @@
 {
- "uuendatud": "2026-12-10T06:10:35.917Z",
+ "uuendatud": "2026-12-10T22:22:13.010Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
@@ -27,25 +27,25 @@
   },
   "vordlus_M": {
    "laused": [
-    "Eesti majandus kasvab võrdlusriikidest kiiremini, kuid hinnatõus, töötus ja ettevõtete laenukulu on seal kõrged.",
-    "Majandus kasvas aastaga 2,9%, kuid töötleva tööstuse toodangu kasv 6,8% oli kolme riigi seas nõrgim.",
-    "Hinnatõus 4,3% oli nelja riigi seas teine kiireim ja töötuse määr 8,2% viie riigi seas teine kõrgeim.",
-    "Ettevõtete uute laenude intressimäär 5,49% oli nelja riigi seas kõrgeim, euroala keskmine oli 3,91%."
+    "Eesti edestab võrdlusriike majanduskasvus, kuid hinnatõus, töötus ja ettevõtete laenuintress on võrdluses kõrged.",
+    "Aastakasv oli 2,9%, mis on võrdlusriikide seas kiireim, ent töötleva tööstuse toodangu kasv oli kolme riigi seas kõige nõrgem.",
+    "Tarbijahinnad tõusid 4,3% ja töötuse määr oli 8,2%, mõlemad on võrdlusriikide seas kõrguselt teisel kohal.",
+    "Ettevõtete uute laenude intress 5,49% on nelja riigi seas kõrgeim ja ületab euroala keskmist."
    ],
-   "rohk": "majandus kasvab võrdlusriikidest kiiremini",
-   "rasi": "7bab9e1ab7fbfdd7",
-   "aeg": "2026-12-09"
+   "rohk": "edestab võrdlusriike majanduskasvus",
+   "rasi": "ae951d1b2b59d20c",
+   "aeg": "2026-12-10"
   },
   "vordlus_Q": {
    "laused": [
-    "Eesti majanduskasv oli viie riigi seas kiireim, kuid töötleva tööstuse kasv oli neist kõige nõrgem.",
-    "Majandus kasvas aastaga 2,9%, töötleva tööstuse toodang aga 2,0%.",
-    "Tarbijahinnad tõusid Eestis aeglasemalt kui kolmes võrdlusriigis ning töötuse määr jäi viie riigi keskele.",
-    "Ettevõtete uute laenude intressimäär oli 4,78%, euroala keskmine aga 3,82%."
+    "Eesti majandus kasvas võrdlusriikidest kiiremini, aastaga 2,9%, kuid töötleva tööstuse kasv oli viie riigi seas kõige nõrgem.",
+    "Tarbijahinnad tõusid 2,1%, mis on viie riigi seas neljas koht kiiruselt, ja aeglasem on hinnatõus ainult Rootsis.",
+    "Töötuse määr 8,0% jääb viie riigi keskele, Soomes on see kõrgem ja Leedus madalam.",
+    "Ettevõtete uute laenude intressimäär 4,78% on euroala keskmisest 3,82% kõrgem."
    ],
-   "rohk": "majanduskasv oli viie riigi seas kiireim",
-   "rasi": "8a5fe81965e809bf",
-   "aeg": "2026-12-08"
+   "rohk": "majandus kasvas võrdlusriikidest kiiremini",
+   "rasi": "cad611ca796c2982",
+   "aeg": "2026-12-10"
   },
   "vordlus_A": {
    "laused": [
