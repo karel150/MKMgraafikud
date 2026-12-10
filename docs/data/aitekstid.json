@@ -1,18 +1,18 @@
 {
- "uuendatud": "2026-12-09T20:39:41.452Z",
+ "uuendatud": "2026-12-10T06:10:35.917Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
    "laused": [
-    "Eesti majandus kasvab, kuid pilt on vastuoluline: tootmine tugevneb, hinnad kerkivad kiiresti ja majandususaldus on pikaajalisest keskmisest madalam.",
-    "Sisemajanduse koguprodukt oli kolmandas kvartalis aastaga 3,2 % suurem, teises kvartalis oli kasv 1,9 %.",
-    "Kõige enam on muutunud hinnad: tarbijahinnad tõusid novembris aastaga 4,6 %, juunis oli tõus 2,3 %.",
-    "Töötleva tööstuse toodang oli oktoobris 6,8 % suurem, jaemüügi maht aga 0,3 % väiksem kui aasta varem.",
-    "Töötuse määr oli kolmandas kvartalis 7,9 %, registreeritud töötuid oli oktoobri lõpus aga 11,6 % vähem kui aasta varem."
+    "Eesti majandus kasvab kiirenevas tempos, kuid pilt on vastuoluline: SKP oli kolmandas kvartalis aasta varasemast 3,2 % suurem.",
+    "Kõige selgemalt on muutunud hinnad: tarbijahinnad tõusid novembris aastaga 4,6 %, augustis oli hinnatõus olnud 1,5 %.",
+    "Töötleva tööstuse toodang oli oktoobris aastaga 6,8 % suurem ja ka eksport kasvas, kuid jaemüügi maht vähenes veidi.",
+    "Tööturul on signaalid eri suunas: registreeritud töötuid on aasta varasemast vähem, kuid töötuse määr oli kolmandas kvartalis 7,9 %.",
+    "Vabu töökohti on augustist novembrini järjest vähem ja majandususaldus jääb novembris pikaajalisest keskmisest allapoole, 95,5 punktile."
    ],
-   "rohk": "majandus kasvab",
-   "rasi": "912ade6e1c09757e",
-   "aeg": "2026-12-07"
+   "rohk": "majandus kasvab kiirenevas tempos",
+   "rasi": "d3aa018cf29733d9",
+   "aeg": "2026-12-10"
   },
   "indeksid": {
    "laused": [
