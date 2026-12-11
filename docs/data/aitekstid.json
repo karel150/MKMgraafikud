@@ -1,5 +1,5 @@
 {
- "uuendatud": "2026-12-10T22:22:13.010Z",
+ "uuendatud": "2026-12-11T23:15:54.436Z",
  "mudel": "claude-sonnet-5-5",
  "tekstid": {
   "yldine": {
@@ -27,14 +27,14 @@
   },
   "vordlus_M": {
    "laused": [
-    "Eesti edestab võrdlusriike majanduskasvus, kuid hinnatõus, töötus ja ettevõtete laenuintress on võrdluses kõrged.",
-    "Aastakasv oli 2,9%, mis on võrdlusriikide seas kiireim, ent töötleva tööstuse toodangu kasv oli kolme riigi seas kõige nõrgem.",
-    "Tarbijahinnad tõusid 4,3% ja töötuse määr oli 8,2%, mõlemad on võrdlusriikide seas kõrguselt teisel kohal.",
-    "Ettevõtete uute laenude intress 5,49% on nelja riigi seas kõrgeim ja ületab euroala keskmist."
+    "Eesti majanduskasv on võrdlusriikide kiireim, kuid hinnatõus, töötus ja laenude hind on samuti riikide kõrgeimate seas.",
+    "Majandus kasvas aastaga 2,9%, Soomes oli kasv võrdlusriikidest madalaim, 1,5%.",
+    "Tarbijahinnad tõusid nelja riigi seas teisena kiiremini (4,3%) ja töötuse määr on viie riigi seas teisel kohal (8,2%).",
+    "Ettevõtete uute laenude intress on nelja riigi seas kõrgeim (5,49%) ja ületab euroala keskmist (3,91%)."
    ],
-   "rohk": "edestab võrdlusriike majanduskasvus",
-   "rasi": "ae951d1b2b59d20c",
-   "aeg": "2026-12-10"
+   "rohk": "majanduskasv on võrdlusriikide kiireim",
+   "rasi": "9a57fb0668a85c85",
+   "aeg": "2026-12-11"
   },
   "vordlus_Q": {
    "laused": [
