@@ -167,6 +167,11 @@ koosta_vordlus <- function() {
   # 19 Tehisintellekti kasutavad ettevõtted (>= 10 hõivatut), %; lisaks EL-27
   andmestik("ai_a", "isoc_eb_ai", list(indic_is = "E_AI_TANY", size_emp = "GE10", unit = "PC_ENT", freq = "A"), c(0, 100),
             vali = list(nace_r2 = "C10-S951_X_K"))
+  # 68 Sooline palgalõhe (korrigeerimata), % meeste keskmisest brutotunnitasust; lisaks EL-27.
+  # Varuks sama näitaja tegevusalati avaldatav tabel (earn_gr_gpgr2), sealt rida B-S_X_O.
+  andmestik("palgalohe_a", "sdg_05_20", list(unit = "PC", freq = "A"), c(-10, 50),
+            vali = list(nace_r2 = "B-S_X_O"),
+            varu = list(list(id = "earn_gr_gpgr2", filters = list(unit = "PC", freq = "A"))))
 
   YOY <- c(-80, 150)
   IDX <- c(1, 1000)

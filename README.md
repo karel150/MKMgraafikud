@@ -167,6 +167,14 @@ liidetakse ja aasta jääb alles ainult siis, kui mõlemal on väärtus. Kõik S
 * **63, osatähtsus SKP-s**: sisesed kulutused / `TD052` SKP jooksevhindades (sama SKP, mida
   Statistikaamet kasutab T&A osatähtsuse jaoks), `ta_era_skp_a`.
 
+## Sooline palgalõhe (näitaja 68)
+
+Eurostati korrigeerimata sooline palgalõhe (`sdg_05_20`, `unit = PC`, `nace_r2 = B-S_X_O`): meeste ja
+naiste keskmise brutotunnitasu vahe protsendina meeste keskmisest, vähemalt 10 töötajaga ettevõtted,
+tegevusalad B–S v.a O. Eesti ja EL-27 seeriad on `palgalohe_a_ee` ja `palgalohe_a_eu` (`naitajad.json`),
+riikide võrdlus `palgalohe_a_<riik>` (`vordlus.json`). Kui `sdg_05_20` ei vasta, võetakse sama rida
+tegevusalati tabelist `earn_gr_gpgr2`. Ainult aastaandmed, Eurostat avaldab need umbes poolteise-aastase viitega.
+
 ## Tööjõu tootlikkus tegevusalati EL-27 suhtes (näitajad 56, 56b)
 
 Lisandväärtus (`nama_10_a10`, `B1G`) jagatud hõivatute arvuga siseriikliku mõiste järgi

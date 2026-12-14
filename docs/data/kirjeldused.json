@@ -519,6 +519,13 @@
    "kirjeldus": "Keskmise brutokuupalga aastakasv, millest on lahutatud sama perioodi tarbijahindade aastamuutus",
    "miks": "Näitab, kas palga ostujõud kasvab: positiivne väärtus tähendab, et palk tõuseb kiiremini kui hinnad"
   },
+  "68": {
+   "valdkond": "Tööturg ja palgad",
+   "peamine": false,
+   "nimi": "Sooline palgalõhe",
+   "kirjeldus": "Meeste ja naiste keskmise brutotunnitasu vahe protsendina meeste keskmisest brutotunnitasust (korrigeerimata palgalõhe) vähemalt 10 töötajaga ettevõtetes",
+   "miks": "Näitab meeste ja naiste palgataseme erinevust ja võimaldab seda võrrelda teiste ELi riikidega; korrigeerimata näitaja ei arvesta ameti, tegevusala, tööaja ega muude tegurite erinevusi"
+  },
   "57": {
    "valdkond": "Ehitus ja kinnisvara",
    "peamine": true,
