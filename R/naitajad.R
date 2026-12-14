@@ -463,6 +463,13 @@ koosta_naitajad <- function() {
       list(geo = geo, indic_is = "E_AI_TANY", size_emp = "GE10", unit = "PC_ENT", freq = "A"),
       vali = list(nace_r2 = "C10-S951_X_K")), c(0, 100))
   })
+  # Sooline palgalõhe (korrigeerimata), % meeste keskmisest brutotunnitasust (Eurostat sdg_05_20):
+  # vähemalt 10 töötajaga ettevõtted, tegevusalad B-S v.a O. Ainult aasta, avaldatakse u 1,5-aastase viitega.
+  for (k in list(c("EE", "ee"), c("EU27_2020", "eu"))) local({
+    geo <- k[1]; nimi <- k[2]
+    lisa(paste0("palgalohe_a_", nimi), function() eurostat_seeria("sdg_05_20",
+      list(geo = geo, unit = "PC", freq = "A"), vali = list(nace_r2 = "B-S_X_O")), c(-10, 50))
+  })
 
   # ---- Maksuvõlg (Maksu- ja Tolliamet), kuu lõpu seis ------------------------------
   mv <- mitu(emta_maksuvolg)
