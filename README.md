@@ -215,8 +215,9 @@ IMF PortWatchi avalikust ArcGIS-teenusest `Daily_Ports_Data` (võtit pole vaja).
   ja maha jääb umbes nädal.
 * Võrdluses (Eesti, Läti, Leedu, Soome, Rootsi) on muutus aasta varasemaga, sest sadamate suurus
   on väga erinev.
-* Avalehe ribal on „Sadamate eksport“: viimase 28 päeva hinnanguline eksport võrreldes sama 28
-  päevaga 364 päeva varem (samad nädalapäevad); `naitajad.json` väli `sadamad_kiire`.
+* `naitajad.json` väli `sadamad_kiire`: viimase 28 päeva hinnanguline eksport võrreldes sama 28
+  päevaga 364 päeva varem (samad nädalapäevad). Lehel seda praegu ei näidata: avalehe ribal on
+  selle asemel elektri börsihinna kuu keskmine (`elekter_m`), nool näitab muutust aasta varasemaga.
 
 **Uuendussagedus.** PortWatch avaldab andmed kord nädalas (teisipäeval, hoolduse ajal on teenus
 maas), seega päritakse seda ainult kolmapäeviti või siis, kui viimasest õnnestunud uuendusest
