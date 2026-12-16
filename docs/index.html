@@ -2307,7 +2307,8 @@ function koostaUlevaade(D) {
     tootus, tootusAasta: aastaTagasi(S('tootus_q'), tootus && tootus.p),
     palk, palkAasta: aastaTagasi(S('palk_q_lvl'), palk && palk.p), palkA: viim(S('palk_q_yoy')),
     vabad, vabadAasta: aastaTagasi(S('tk_vabad_m'), vabad && vabad.p),
-    esi, esiAasta: aastaTagasi(S('esi_m'), esi && esi.p), elekter: elektriPaev(D.elekter_paev), sadamad: D.sadamad_kiire || null,
+    esi, esiAasta: aastaTagasi(S('esi_m'), esi && esi.p), elekter: elektriPaev(D.elekter_paev),
+    elKuu: viim(S('elekter_m')), elKuuAasta: aastaTagasi(S('elekter_m'), (viim(S('elekter_m')) || {}).p),
     korter: viim(S('kv_korter_med_eesti_q')), korterAasta: aastaTagasi(S('kv_korter_med_eesti_q'), (viim(S('kv_korter_med_eesti_q')) || {}).p) };
 }
 // Eesti elektri börsihinna päeva keskmine: tänane, kui see on failis, muidu viimane varasem päev
@@ -2386,14 +2387,9 @@ function buildUlevaade() {
   if (u.korter) lisa('Korter', u.korter, 1, f0(u.korter.v) + ' €/m²',
     `Korteriomandi ostu-müügi mediaanhind ruutmeetri kohta (Maa- ja Ruumiamet), ${silt(u.korter.p)} kv${u.korterAasta == null ? '' : `; aasta varem ${f0(u.korterAasta)} €/m²`}`,
     u.korterAasta == null ? null : u.korter.v - u.korterAasta);
-  if (u.sadamad && u.sadamad.eksport_varem > 0) {
-    // Kiire näitaja: sadamate hinnanguline eksport viimase 28 päeva jooksul aastaga
-    const s = u.sadamad, d = (s.eksport / s.eksport_varem - 1) * 100, kp = (x) => `${+x.slice(8)}.${+x.slice(5, 7)}.`;
-    const lm = s.laevu_varem > 0 ? (s.laevu / s.laevu_varem - 1) * 100 : null;
-    lisa('Sadamate eksport', { v: d }, 1, pr(d) + '%',
-      `Eesti sadamate hinnanguline eksport ${kp(s.algus)}–${kp(s.lopp)}${s.lopp.slice(0, 4)} (${s.paevi} päeva): ${f0(s.eksport)} tuh t, aasta varem ${f0(s.eksport_varem)} tuh t`
-      + (lm == null ? '' : `; laevakülastusi ${f0(s.laevu)} (${lm >= 0 ? '+' : '−'}${pr(lm)}%)`) + '. IMF PortWatch, satelliitandmete põhine hinnang.');
-  }
+  if (u.elKuu) lisa('Elekter', u.elKuu, -1, f0(u.elKuu.v) + ' €/MWh',
+    `Elektri börsihinna kuu keskmine Eestis (Nord Pool), ${silt(u.elKuu.p)}${u.elKuuAasta == null ? '' : `; aasta varem ${f0(u.elKuuAasta)} €/MWh`}`,
+    u.elKuuAasta == null ? null : u.elKuu.v - u.elKuuAasta);
   if (riba.length) { const r = el('div', 'ul-riba', riba.join('')); r.setAttribute('aria-label', 'Viimased näitajad'); root.append(r); }
 
   // 2. Kokkuvõte ja majandususaldus
@@ -2967,15 +2963,22 @@ async function kaivita() {
   EHITA.regionaalne = buildRegionaalne;
   EHITA.ulevaated = () => buildUlevaated(ULEVAATED);
   mpInitControls();
-  show(['ulevaade', 'majandusplaan', 'majandus', 'taie', 'indeksid', 'regionaalne', 'vordlus', 'prognoosid', 'ulevaated'].includes(start) ? start : 'ulevaade');
-  avaLingist();
+  const lingilt = lingiNaitaja();
+  show(lingilt ? 'majandus' : ['ulevaade', 'majandusplaan', 'majandus', 'taie', 'indeksid', 'regionaalne', 'vordlus', 'prognoosid', 'ulevaated'].includes(start) ? start : 'ulevaade');
+  if (lingilt) avaLingist(lingilt.nr);
 }
 // Otselink ühe näitaja graafikule, nt ?naitaja=57#majandus (kasutab telefoni vidin).
-// Parameeter eemaldatakse aadressist, et lehe uuesti laadimine ei keriks tagasi.
-function avaLingist() {
+// Leht avatakse näitaja kõige tihedama sagedusega (kuu, selle puudumisel kvartal), et graafik
+// näitaks sama perioodi mis vidin. Kasutaja salvestatud sageduse valikut ei muudeta.
+function lingiNaitaja() {
   const nr = new URLSearchParams(location.search).get('naitaja');
-  if (!nr || !GROUPS.some((g) => g.items.some((i) => i.nr === nr))) return;
-  show('majandus');
+  const it = nr && GROUPS.flatMap((g) => g.items).find((i) => i.nr === nr);
+  if (!it) return null;
+  econFreq = ['M', 'Q', 'A'].find((f) => it.F && it.F[f]) || econFreq;
+  return it;
+}
+// Parameeter eemaldatakse aadressist, et lehe uuesti laadimine ei keriks tagasi.
+function avaLingist(nr) {
   try { history.replaceState(null, '', location.pathname + '#majandus'); } catch (e) {}
   requestAnimationFrame(() => requestAnimationFrame(() => naitaNaitaja(nr)));
 }
