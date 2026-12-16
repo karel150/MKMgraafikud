@@ -2968,6 +2968,16 @@ async function kaivita() {
   EHITA.ulevaated = () => buildUlevaated(ULEVAATED);
   mpInitControls();
   show(['ulevaade', 'majandusplaan', 'majandus', 'taie', 'indeksid', 'regionaalne', 'vordlus', 'prognoosid', 'ulevaated'].includes(start) ? start : 'ulevaade');
+  avaLingist();
+}
+// Otselink ühe näitaja graafikule, nt ?naitaja=57#majandus (kasutab telefoni vidin).
+// Parameeter eemaldatakse aadressist, et lehe uuesti laadimine ei keriks tagasi.
+function avaLingist() {
+  const nr = new URLSearchParams(location.search).get('naitaja');
+  if (!nr || !GROUPS.some((g) => g.items.some((i) => i.nr === nr))) return;
+  show('majandus');
+  try { history.replaceState(null, '', location.pathname + '#majandus'); } catch (e) {}
+  requestAnimationFrame(() => requestAnimationFrame(() => naitaNaitaja(nr)));
 }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(kaivita); else kaivita();
 
