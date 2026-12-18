@@ -3,18 +3,19 @@
   Lisab näidikulaua sisulehele iframe'ina ja muudab iframe'i kõrgust
   vastavalt sisule (leht saadab oma kõrguse postMessage'iga).
 
-  Asenda NAIDIKULAUD_URL tegeliku aadressiga, näiteks
-  https://naitajad.mkm.ee/ või https://<organisatsioon>.github.io/mkm-majandusnaitajad/
+  Näidikulaua aadress on https://mkm-ee.github.io/MKMgraafikud/ .
+  Kui lehele lisatakse oma domeen (nt https://naitajad.mkm.ee/), asenda
+  see aadress kõigis kolmes kohas allpool.
 -->
 <iframe id="mkm-naitajad"
-        src="NAIDIKULAUD_URL"
+        src="https://mkm-ee.github.io/MKMgraafikud/"
         title="Eesti majandusnäitajad"
         style="width:100%;height:1400px;border:0;display:block"
         loading="lazy"></iframe>
-<p><a href="NAIDIKULAUD_URL">Ava majandusnäitajad eraldi lehel</a></p>
+<p><a href="https://mkm-ee.github.io/MKMgraafikud/">Ava majandusnäitajad eraldi lehel</a></p>
 <script>
   (function () {
-    var lubatud = new URL('NAIDIKULAUD_URL').origin;
+    var lubatud = new URL('https://mkm-ee.github.io/MKMgraafikud/').origin;
     window.addEventListener('message', function (e) {
       if (e.origin !== lubatud || !e.data || e.data.tyyp !== 'mkm-naitajad-korgus') return;
       var k = Number(e.data.korgus);

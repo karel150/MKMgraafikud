@@ -334,26 +334,31 @@ install.packages("servr"); servr::httd("docs")
 python -m http.server 8000 --directory docs     # ava http://localhost:8000
 ```
 
-### 2. Loo repo GitHubis
+### 2. Repo GitHubis
 
-1. Loo MKM-i GitHubi organisatsiooni alla uus repo, näiteks `mkm-majandusnaitajad`. Ära kasuta isiklikku kontot.
-2. Laadi kõik failid üles: `git init`, `git add .`, `git commit -m "Esimene versioon"`, `git remote add origin ...`, `git push -u origin main`. Teine võimalus on GitHub Desktop.
-3. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
-4. **Settings → Actions → General → Workflow permissions: Read and write permissions.**
-5. **Actions → Uuenda andmed ja avalda → Run workflow.** Esimene käivitus paigaldab R-i paketid, see võtab umbes 5–10 minutit. Järgmised käivitused on vahemälu tõttu kiiremad.
-6. Leht on nüüd aadressil `https://<organisatsioon>.github.io/mkm-majandusnaitajad/`.
+Repo asub MKM-i GitHubi organisatsioonis: **https://github.com/mkm-ee/MKMgraafikud**. Leht on aadressil **https://mkm-ee.github.io/MKMgraafikud/**.
+
+Repo tõsteti 18.12.2026 isiklikult kontolt `karel150` organisatsiooni (**Settings → General → Transfer ownership**). Vana repo aadress `github.com/karel150/MKMgraafikud` suunab GitHubis ise uude kohta. Vana lehe aadress `karel150.github.io/MKMgraafikud/` suunab brauseris edasi tänu eraldi repole [`karel150/karel150.github.io`](https://github.com/karel150/karel150.github.io). Seda repot ei tohi kustutada. Andmefailide otselugemiseks (nt telefoni vidin) kasuta uut aadressi, sest vana aadress annab programmidele vastuseks vea 404.
+
+Kui repo on vaja kunagi uuesti seadistada (nt teise organisatsiooni või koopiana):
+
+1. **Settings → Pages → Build and deployment → Source: GitHub Actions.**
+2. **Settings → Secrets and variables → Actions:** lisa saladus `ANTHROPIC_API_KEY` (tehisaru kokkuvõtete jaoks). Repo üleandmisel tuleb see kaasa.
+3. Töövood küsivad vajalikud õigused ise (`permissions:` töövoo failides), seega organisatsiooni vaikimisi õigus „Read“ neid ei sega.
+4. **Actions → Uuenda andmed ja avalda → Run workflow.** Esimene käivitus paigaldab R-i paketid, see võtab umbes 5–10 minutit. Järgmised käivitused on vahemälu tõttu kiiremad.
 
 ### 3. Turvalisus ja vastutus
 
 * Lülita organisatsioonis sisse kahefaktoriline autentimine.
-* **Settings → Branches → Add rule** `main`: muudatused tulevad pull requesti kaudu, kui repos on mitu inimest.
+* **Settings → Rules → Rulesets → New branch ruleset** harule `main`: lülita sisse *Restrict deletions* ja *Block force pushes*. Nõuet „Require a pull request“ ära lisa: uuendustöö ja vormid salvestavad andmed otse `main` harusse ja jääksid muidu seisma. Muudatused koodis tee siiski eraldi haru ja pull requesti kaudu.
+* Anna töökaaslastele õigus meeskonna kaudu: loo organisatsioonis meeskond (*team*), lisa sinna inimesed ja anna meeskonnale repos (**Settings → Collaborators and teams**) roll **Write**.
 * **Settings → Notifications** (isiklik) või **Watch → Custom → Actions**: lisa teavitustesse vähemalt kaks inimest, et ebaõnnestunud uuendused ei jääks märkamata.
 
 ### 4. Oma domeen (valikuline)
 
 Kui IT lubab alamdomeeni (näiteks `naitajad.mkm.ee`):
 
-1. DNS-is: `CNAME naitajad.mkm.ee → <organisatsioon>.github.io`
+1. DNS-is: `CNAME naitajad.mkm.ee → mkm-ee.github.io`
 2. **Settings → Pages → Custom domain:** `naitajad.mkm.ee`, seejärel lülita sisse **Enforce HTTPS**.
 
 ### 5. Lisamine mkm.ee lehele
